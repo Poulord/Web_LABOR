@@ -4,6 +4,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-21
+
+### Cambiado
+- Cada servicio tiene un estilo de animación de entrada propio:
+  - Derribos: secuencia de tomas con escaneo;
+  - Excavaciones: capas del terreno con medidor de profundidad;
+  - Transportes: ruta en el mapa;
+  - Residuos: separación por materiales con gráfico;
+  - Vaciados: panel que detecta y retira enseres;
+  - Limpiezas: antes y después.
+
 ## [0.5.0] - 2026-12-21
 
 ### Añadido
