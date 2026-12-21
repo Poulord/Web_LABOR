@@ -749,24 +749,53 @@ const HUD = {
     boxes: [[16, 15, 23, 52, 'Puertas', 'Sin enseres'], [35, 58, 45, 32, 'Suelo', 'Limpio'], [76, 37, 15, 21, 'Paredes', 'Revisadas']],
     cards: [['Retirada de restos', 'Sin enseres ni suciedad', '09:00'], ['Suelos y paredes limpios', 'Barrido y fregado', '11:30'], ['Espacio listo', 'Para entrar a vivir o reformar', '13:15']] },
 };
+// Secuencia de entrada (≤ 5 s): toma 1 → toma 2 en modo «escaneo» → foto principal.
+// mv: movimiento de cámara de cada toma; in: lado por el que entra la toma 2; out: lado por el que entra la foto final.
+const SEQ = {
+  'derribos-demoliciones': { shots: ['demolicion-nave-industrial-06', 'derribo-entre-medianeras-carga-04'], mv: ['inl', 'up'], in: 'r', out: 'b', chap: ['La nave', 'El análisis', 'El derribo'] },
+  'excavaciones': { shots: ['explanada-movimiento-tierras-04', 'excavacion-cimentacion-parcela-06'], mv: ['out', 'panr'], in: 'b', out: 'l', chap: ['El terreno', 'Las cotas', 'La excavación'] },
+  'transportes': { shots: ['camion-iveco-carretera-08', 'descarga-basculante-04'], mv: ['panl', 'in'], in: 'l', out: 'r', chap: ['La ruta', 'La descarga', 'La carga'] },
+  'gestion-residuos': { shots: ['residuos-madera-palets-01', 'carga-pala-nave-industrial-09'], mv: ['down', 'tilt'], in: 't', out: 'r', chap: ['El material', 'La clasificación', 'La planta'] },
+  'vaciados': { shots: ['vaciado-local-contenedores-01', 'vaciado-local-comercial-03'], mv: ['panr', 'in'], in: 'l', out: 't', chap: ['El local', 'El inventario', 'El vaciado'] },
+  'limpiezas': { shots: ['vaciado-local-comercial-02', 'vivienda-vaciada-limpia-04'], mv: ['in', 'out'], in: 'r', out: 'l', chap: ['El antes', 'La revisión', 'El después'] },
+};
+const seqImg = (name, mid) => {
+  const m = IMG[name]; if (!m) throw new Error('Imagen no encontrada: ' + name);
+  const set = mid && m.mid ? ` srcset="${m.thumb} ${m.tw}w, ${m.mid} ${m.mw}w" sizes="(max-width:760px) 380px, 100vw"` : '';
+  return `<img src="${m.thumb}"${set} width="${m.tw}" height="${m.th}" alt="" decoding="async">`;
+};
+function heroSeq(s) {
+  const q = SEQ[s.slug];
+  const [a, b] = q.shots;
+  return `<div class="seq seq--out-${q.out}" aria-hidden="true">
+      <div class="seq__shot"><div class="seq__cam seq__cam--${q.mv[0]}">${seqImg(a, true)}</div></div>
+      <div class="seq__shot seq__shot--scan seq--in-${q.in}"><div class="seq__cam seq__cam--${q.mv[1]}">${seqImg(b, false)}</div></div>
+      <span class="seq__edge seq__edge--${q.in}" style="--d:1.25s"></span>
+    </div>
+    <span class="seq__edge seq__edge--${q.out}" style="--d:2.7s" aria-hidden="true"></span>`;
+}
+function heroChap(s) {
+  const q = SEQ[s.slug];
+  return `<div class="seq-chap" aria-hidden="true"><ol>${q.chap.map((t, i) => `<li>0${i + 1} — ${t}</li>`).join('')}</ol><span class="seq-chap__dots"><i></i><i></i><i></i></span></div>`;
+}
 function heroFx(s) {
   const { boxes, cards } = HUD[s.slug];
   const m = IMG[s.hero];
   const ar = fmt(m.w / m.h);
   const pts = boxes.map(([x, y, w, h]) => `${fmt(x + w / 2)},${fmt(y + h / 2)}`).join(' ');
   const box = ([x, y, w, h, label, state], i) =>
-    `<div class="hud__box hfx__loop" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${fmt(.9 + i * .25)}s;--t:${7 + i * 1.7}s"><span class="hud__tag${y < 10 ? ' hud__tag--in' : ''}"><b>${label}</b><i>${state}</i></span></div>`;
+    `<div class="hud__box hfx__loop" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${fmt(3.3 + i * .2)}s;--t:${7 + i * 1.7}s"><span class="hud__tag${y < 10 ? ' hud__tag--in' : ''}"><b>${label}</b><i>${state}</i></span></div>`;
   const fx = `<div class="hfx hud" aria-hidden="true" data-pause-offscreen>
+    ${heroSeq(s)}
     <div class="hud__frame" style="--ar:${ar}">
       <svg class="hud__link" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" pathLength="1"/></svg>
       ${boxes.map(box).join('\n      ')}
     </div>
-    <span class="hud__veil"></span><span class="hud__scan"></span>
   </div>`;
   const check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
   const list = `<ol class="hud-cards" aria-hidden="true">${cards.map(([t, sub, time], i) =>
-    `<li style="--d:${fmt(1.9 + i * .45)}s"><span class="hud-cards__ico">${check}</span><span><b>${t}</b><small>${sub}</small></span><time>${time}</time></li>`).join('')}</ol>`;
-  return fx + '\n  ' + list;
+    `<li style="--d:${fmt(3.5 + i * .35)}s"><span class="hud-cards__ico">${check}</span><span><b>${t}</b><small>${sub}</small></span><time>${time}</time></li>`).join('')}</ol>`;
+  return fx + '\n  ' + list + '\n  ' + heroChap(s);
 }
 
 // Galería ordenada en mosaico: la primera foto es la destacada (2×2) y el resto se reparten
