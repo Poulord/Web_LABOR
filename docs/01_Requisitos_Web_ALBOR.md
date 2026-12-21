@@ -140,7 +140,6 @@ Convenciones de este documento:
 /gestion-residuos         Gestión de residuos y retirada de escombros
 /vaciados                 Vaciados de naves, locales y viviendas
 /limpiezas                Limpieza integral y desbroce de parcelas (⚠️ confirmar)
-/trabajos                 Galería de trabajos reales (fotos y vídeos, filtrable por servicio)
 /contacto                 Contacto + cobertura + mapa (sin formulario)
 /aviso-legal · /privacidad · /cookies
 ```

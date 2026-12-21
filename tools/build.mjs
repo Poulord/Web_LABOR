@@ -188,7 +188,7 @@ const SERVICES = [
 /* ------------------------------------------------------------------ */
 /* Plantilla común                                                     */
 /* ------------------------------------------------------------------ */
-const NAV = [...SERVICES.map(s => [s.slug + '.html', s.nav, s.star]), ['trabajos.html', 'Trabajos']];
+const NAV = [...SERVICES.map(s => [s.slug + '.html', s.nav, s.star])];
 
 function layout({ file, title, desc, body, intro = '', bodyClass = '' }) {
   const current = (href) => href === file ? ' aria-current="page"' : '';
@@ -276,7 +276,6 @@ function footer() {
       <div>
         <h2 class="footer__title">Empresa</h2>
         <ul>
-          <li><a href="trabajos.html">Trabajos</a></li>
           <li><a href="contacto.html">Contacto y cobertura</a></li>
           <li><a href="guia-estilo.html">Guía de estilo (demo)</a></li>
         </ul>
@@ -499,7 +498,6 @@ ${stepsBlock(false)}
     </div>
   </div>
   <div class="marquee reveal" data-pause-offscreen><div class="marquee__track">${mq}${mq.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>
-  <div class="container" style="text-align:center;margin-top:2.5rem"><a class="btn btn--ghost" href="trabajos.html">Ver todos los trabajos ${icon('arrow')}</a></div>
 </section>
 
 ${coverageBlock()}
@@ -555,7 +553,6 @@ ${s.videos.length ? `<section class="section section--grey">
   <div class="container">
     <div class="section-head reveal"><span class="eyebrow">Galería</span><h2>Trabajos de ${s.nav.toLowerCase()}</h2></div>
     <div class="gallery gallery--static">${s.gallery.map(n => `<figure class="gallery__item reveal">${img(n, { sizes: '(max-width:760px) 92vw, 33vw' })}<figcaption class="gallery__cap">${IMG[n].alt}</figcaption></figure>`).join('')}</div>
-    <p style="margin-top:1.5rem"><a href="trabajos.html">Ver la galería completa →</a></p>
   </div>
 </section>
 ${stepsBlock(true)}
@@ -567,50 +564,6 @@ ${stepsBlock(true)}
 </section>
 ${ctaBlock(s.msg, s.mail || CO.mail)}`;
   return layout({ file: s.slug + '.html', title: `${s.title} en Toledo · ALBOR 2026`, desc: `${s.short} Base en Toledo, obras en toda España según encargo.`, body });
-}
-
-/* ------------------------------------------------------------------ */
-/* Trabajos                                                            */
-/* ------------------------------------------------------------------ */
-function trabajos() {
-  const CATS = [['derribos-demoliciones', 'Derribos'], ['excavaciones-movimiento-tierras', 'Excavaciones'], ['transportes', 'Transportes'], ['gestion-residuos', 'Residuos'], ['vaciados-limpiezas', 'Vaciados y limpiezas']];
-  const items = CATS.flatMap(([c]) => media.img[c].map(m => m.file.replace('.webp', '')).filter(n => !EXCLUDE.has(n)));
-  const reels = [['derribos-demoliciones', 'derribo-vivienda-excavadora-01.mp4', 'Derribo de vivienda'], ['derribos-demoliciones', 'demolicion-cizalla-03.mp4', 'Demolición con cizalla'], ['transportes', 'descarga-basculante-02.mp4', 'Descarga con basculante'], ['gestion-residuos', 'residuos-mixtos-excavadora-02.mp4', 'Gestión de residuos']];
-  const body = `
-<section class="page-hero page-hero--plain">
-  <div class="container">
-    <div class="breadcrumb"><a href="index.html">Inicio</a> / Trabajos</div>
-    <span class="eyebrow">Galería</span>
-    <h1>Trabajos realizados</h1>
-    <p class="lead">Fotos y vídeos de obras reales de nuestro equipo. Las imágenes de clientes solo se publican con autorización.</p>
-  </div>
-</section>
-<section class="section">
-  <div class="container">
-    <div class="filters" role="group" aria-label="Filtrar por servicio">
-      <button class="filter" type="button" data-filter="all" aria-pressed="true">Todos</button>
-      ${CATS.map(([c, l]) => `<button class="filter" type="button" data-filter="${c}" aria-pressed="false">${l}</button>`).join('\n      ')}
-    </div>
-    <h2 class="sr-only">Galería de trabajos</h2>
-    <div class="gallery gallery--filter">
-      ${items.map(n => `<button class="gallery__item" type="button" data-cat="${IMG[n].cat}" data-full="${IMG[n].full}">${img(n, { sizes: '(max-width:760px) 92vw, 33vw' })}<span class="gallery__cap">${IMG[n].alt}</span></button>`).join('\n      ')}
-    </div>
-  </div>
-</section>
-<section class="section section--grey">
-  <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Vídeos</span><h2>En obra</h2></div>
-    <div class="reels">${reels.map(v => video(...v)).join('')}</div>
-  </div>
-</section>
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imágenes" hidden>
-  <button class="lightbox__btn lightbox__close" type="button" aria-label="Cerrar">${icon('close')}</button>
-  <button class="lightbox__btn lightbox__prev" type="button" aria-label="Anterior">${icon('left')}</button>
-  <figure style="margin:0"><img src="" alt=""><figcaption class="lightbox__cap"></figcaption></figure>
-  <button class="lightbox__btn lightbox__next" type="button" aria-label="Siguiente">${icon('right')}</button>
-</div>
-${ctaBlock()}`;
-  return layout({ file: 'trabajos.html', title: 'Trabajos realizados · ALBOR 2026', desc: 'Galería de derribos, excavaciones, transportes, gestión de residuos y vaciados realizados por ALBOR 2026.', body });
 }
 
 /* ------------------------------------------------------------------ */
@@ -782,7 +735,6 @@ const notFound = () => layout({ file: '404.html', title: 'Página no encontrada 
 const out = {
   'index.html': home(),
   ...Object.fromEntries(SERVICES.map(s => [s.slug + '.html', servicePage(s)])),
-  'trabajos.html': trabajos(),
   'contacto.html': contacto(),
   'aviso-legal.html': avisoLegal(),
   'privacidad.html': privacidad(),
