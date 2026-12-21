@@ -1053,7 +1053,6 @@ const cookies = () => legal('cookies.html', 'Política de cookies', `
 <tr><th>Nombre</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr>
 <tr><td>albor-consent-v1</td><td>Almacenamiento local (técnico)</td><td>Recordar tu elección sobre cookies</td><td>Hasta que lo borres</td></tr>
 <tr><td>albor-theme</td><td>Almacenamiento local (preferencia)</td><td>Recordar si has activado el modo oscuro</td><td>Hasta que lo borres</td></tr>
-<tr><td>albor-intro</td><td>Almacenamiento de sesión (técnico)</td><td>No repetir la animación inicial en la misma visita</td><td>Hasta cerrar el navegador</td></tr>
 </table>
 <p>No usamos cookies de analítica ni de publicidad. Las tipografías se cargan desde Google Fonts ${pend('alojarlas en el propio servidor antes de publicar, para no enviar la IP a Google')}.</p>
 <h2>Si activamos medición o publicidad</h2>
