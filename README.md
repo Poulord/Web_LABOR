@@ -20,7 +20,7 @@ Web corporativa de ALBOR 2026 (Toledo): derribos y demoliciones, excavaciones, t
 
 Es un sitio estático en `web/`, sin dependencias. Incluye:
 
-- **Animación inicial:** mosaico de fotos reales, carretera del logo y logo con lema. Dura unos 3 s, se puede saltar, solo sale una vez por sesión y no aparece con "movimiento reducido".
+- **Animación inicial:** mosaico de fotos reales, carretera del logo y logo con lema. Dura unos 3 s, se puede saltar, sale al entrar o recargar la portada (no al volver a ella desde otra página del sitio) y no aparece con "movimiento reducido".
 - **Portada:**
   - titular que aparece palabra a palabra, con un anillo 3D de fotos de obra al lado (inspirados en datavant.com);
   - servicios, con Derribos como servicio principal;

@@ -8,15 +8,19 @@
   const pageParts = () => $$('body > .topbar, body > header, body > main, body > footer, body > .mobile-bar, body > .wa-float');
   const setInert = on => pageParts().forEach(el => { el.inert = on; });
 
-  /* ---------- Animación inicial (una vez por sesión) ---------- */
+  /* ---------- Animación inicial (al entrar o recargar la portada; no al volver desde otra página del sitio) ---------- */
   const intro = $('#intro');
   const hero = $('.hero');
   const startHero = () => hero && requestAnimationFrame(() => hero.classList.add('is-in'));
 
   if (intro) {
-    let seen = false;
-    try { seen = sessionStorage.getItem('albor-intro') === '1'; } catch (e) {}
-    if (seen || reduced) {
+    let internal = false;
+    try {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const fromSite = document.referrer && new URL(document.referrer).origin === location.origin;
+      internal = (nav && nav.type === 'back_forward') || (fromSite && !(nav && nav.type === 'reload'));
+    } catch (e) {}
+    if (internal || reduced) {
       intro.remove();            // sus imágenes (data-src) nunca llegan a descargarse
       startHero();
     } else {
@@ -26,7 +30,6 @@
       const onKey = e => { if (e.key === 'Escape') finish(); };
       function finish() {
         if (!intro.isConnected || intro.classList.contains('leave')) return;
-        try { sessionStorage.setItem('albor-intro', '1'); } catch (e) {}
         removeEventListener('keydown', onKey);
         intro.classList.add('leave');
         setInert(false);
