@@ -1,0 +1,52 @@
+# Configuración local de editores y asistentes
+.claude/
+.codex/
+.cursor/
+.idea/
+.vscode/
+*.code-workspace
+
+# Copias originales: la web usa los archivos de web/assets/
+/_originales/
+
+# Variables y credenciales locales (las plantillas sí se versionan)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.aws/
+.npmrc
+
+# Configuración local de proveedores de despliegue
+.vercel/
+.netlify/
+
+# Dependencias y cachés
+node_modules/
+.cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Capturas de revisión y archivos temporales
+/qa/
+/tmp/
+/temp/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# Archivos del sistema operativo
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Se versionan web/ (incluidos sus assets), tools/, docs/ y los despliegues.

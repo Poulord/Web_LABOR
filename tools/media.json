@@ -1,0 +1,404 @@
+{
+ "img": {
+  "carteles-promocionales": [
+   {
+    "file": "banner-horizontal-servicios.webp",
+    "w": 1280,
+    "h": 512,
+    "tw": 640,
+    "th": 256,
+    "mw": 1024,
+    "mh": 410
+   },
+   {
+    "file": "cartel-derribos-demoliciones.webp",
+    "w": 853,
+    "h": 1280,
+    "tw": 426,
+    "th": 640,
+    "mw": 682,
+    "mh": 1024
+   },
+   {
+    "file": "cartel-excavaciones-movimiento-tierras.webp",
+    "w": 1024,
+    "h": 1536,
+    "tw": 427,
+    "th": 640,
+    "mw": 683,
+    "mh": 1024
+   },
+   {
+    "file": "cartel-limpieza-desbroce-parcelas.webp",
+    "w": 853,
+    "h": 1280,
+    "tw": 426,
+    "th": 640,
+    "mw": 682,
+    "mh": 1024
+   },
+   {
+    "file": "cartel-limpieza-integral-viviendas.webp",
+    "w": 853,
+    "h": 1280,
+    "tw": 426,
+    "th": 640,
+    "mw": 682,
+    "mh": 1024
+   },
+   {
+    "file": "cartel-transportes-v1.webp",
+    "w": 1024,
+    "h": 1536,
+    "tw": 427,
+    "th": 640,
+    "mw": 683,
+    "mh": 1024
+   },
+   {
+    "file": "cartel-transportes-v2.webp",
+    "w": 853,
+    "h": 1280,
+    "tw": 426,
+    "th": 640,
+    "mw": 682,
+    "mh": 1024
+   }
+  ],
+  "derribos-demoliciones": [
+   {
+    "file": "demolicion-nave-industrial-06.webp",
+    "w": 1001,
+    "h": 1600,
+    "tw": 400,
+    "th": 640,
+    "mw": 641,
+    "mh": 1024
+   },
+   {
+    "file": "derribo-entre-medianeras-carga-04.webp",
+    "w": 1138,
+    "h": 928,
+    "tw": 640,
+    "th": 522,
+    "mw": 1024,
+    "mh": 835
+   },
+   {
+    "file": "derribo-riego-antipolvo-07.webp",
+    "w": 1101,
+    "h": 852,
+    "tw": 640,
+    "th": 495,
+    "mw": 1024,
+    "mh": 792
+   },
+   {
+    "file": "derribo-vivienda-casco-urbano-03.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "derribo-vivienda-escombros-02.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   },
+   {
+    "file": "derribo-vivienda-excavadora-01.webp",
+    "w": 1290,
+    "h": 1217,
+    "tw": 640,
+    "th": 604,
+    "mw": 1024,
+    "mh": 966
+   },
+   {
+    "file": "solar-tras-derribo-05.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   }
+  ],
+  "excavaciones-movimiento-tierras": [
+   {
+    "file": "excavacion-carga-camion-02.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "excavacion-carga-camion-03.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "excavacion-cimentacion-parcela-06.webp",
+    "w": 1290,
+    "h": 703,
+    "tw": 640,
+    "th": 349,
+    "mw": 1024,
+    "mh": 558
+   },
+   {
+    "file": "excavadora-explanada-01.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "excavadora-tierra-05.webp",
+    "w": 1187,
+    "h": 773,
+    "tw": 640,
+    "th": 417,
+    "mw": 1024,
+    "mh": 667
+   },
+   {
+    "file": "explanada-movimiento-tierras-04.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   }
+  ],
+  "gestion-residuos": [
+   {
+    "file": "residuos-madera-palets-01.webp",
+    "w": 971,
+    "h": 1600,
+    "tw": 388,
+    "th": 640,
+    "mw": 621,
+    "mh": 1024
+   },
+   {
+    "file": "residuos-nave-camion-02.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   }
+  ],
+  "transportes": [
+   {
+    "file": "camion-frigorifico-nocturna-12.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "camion-frigorifico-nocturna-13.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "camion-iveco-carretera-08.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "camion-iveco-obra-05.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   },
+   {
+    "file": "camion-iveco-obra-06.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "camion-pluma-carga-maquinaria-11.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "camiones-nocturna-14.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   },
+   {
+    "file": "carga-banera-excavadora-01.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "carga-banera-excavadora-02.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "carga-banera-excavadora-03.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "carga-pala-nave-industrial-09.webp",
+    "w": 1218,
+    "h": 1600,
+    "tw": 487,
+    "th": 640,
+    "mw": 780,
+    "mh": 1024
+   },
+   {
+    "file": "descarga-basculante-04.webp",
+    "w": 1600,
+    "h": 1200,
+    "tw": 640,
+    "th": 480,
+    "mw": 1024,
+    "mh": 768
+   },
+   {
+    "file": "grua-carga-gondola-10.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   },
+   {
+    "file": "semirremolque-banera-07.webp",
+    "w": 1600,
+    "h": 900,
+    "tw": 640,
+    "th": 360,
+    "mw": 1024,
+    "mh": 576
+   }
+  ],
+  "vaciados-limpiezas": [
+   {
+    "file": "vaciado-local-comercial-02.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   },
+   {
+    "file": "vaciado-local-comercial-03.webp",
+    "w": 1200,
+    "h": 1600,
+    "tw": 480,
+    "th": 640,
+    "mw": 768,
+    "mh": 1024
+   },
+   {
+    "file": "vaciado-local-contenedores-01.webp",
+    "w": 1600,
+    "h": 900,
+    "tw": 640,
+    "th": 360,
+    "mw": 1024,
+    "mh": 576
+   },
+   {
+    "file": "vivienda-vaciada-limpia-04.webp",
+    "w": 1600,
+    "h": 900,
+    "tw": 640,
+    "th": 360,
+    "mw": 1024,
+    "mh": 576
+   }
+  ]
+ },
+ "video": {
+  "derribos-demoliciones": [
+   "demolicion-cizalla-03.mp4",
+   "derribo-carga-banera-04.mp4",
+   "derribo-excavadora-calle-02.mp4",
+   "derribo-muro-05.mp4",
+   "derribo-vivienda-excavadora-01.mp4",
+   "entorno-calle-pre-derribo-06.mp4",
+   "entorno-fachada-pre-derribo-07.mp4",
+   "recorrido-obra-largo-08.mp4"
+  ],
+  "gestion-residuos": [
+   "descarga-escombrera-01.mp4",
+   "planta-residuos-cabina-03.mp4",
+   "residuos-mixtos-excavadora-02.mp4"
+  ],
+  "transportes": [
+   "camion-iveco-nave-04.mp4",
+   "camion-iveco-obra-01.mp4",
+   "descarga-basculante-02.mp4",
+   "descarga-basculante-03-posible-duplicado.mp4"
+  ],
+  "vaciados-limpiezas": [
+   "vaciado-interior-puerta-03.mp4",
+   "vaciado-local-comercial-01.mp4",
+   "vaciado-pasillo-oficinas-02.mp4"
+  ]
+ }
+}
