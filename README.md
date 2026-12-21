@@ -9,6 +9,7 @@ Web corporativa de ALBOR 2026 (Toledo): derribos y demoliciones, excavaciones, t
 3. [docs/fuentes/](docs/fuentes/): notas originales (acta de la reunión del 10/12/2026, datos de contacto y datos fiscales). Solo lectura.
 4. [DESPLIEGUE.md](DESPLIEGUE.md): cómo ver la demo en local y publicarla en Vercel, Netlify, GitHub Pages o Docker.
 5. [CONTRIBUTING.md](CONTRIBUTING.md): guía de desarrollo (ramas, commits, versiones y revisión). [CHANGELOG.md](CHANGELOG.md): historial de versiones.
+6. [docs/03_Panel_Admin.md](docs/03_Panel_Admin.md): panel de administración para editar la web sin programar (en desarrollo).
 
 **Empresa:** NIF B88762893 · Calle El Olmo, 28, 45270 Mocejón (Toledo) · +34 650 608 786
 
@@ -32,7 +33,7 @@ Es un sitio estático en `web/`, sin dependencias. Incluye:
 
 Es una demo: no es indexable (`noindex`).
 
-El contenido sale de [tools/build.mjs](tools/build.mjs). Para regenerar las páginas:
+Los textos, fotos y opciones de diseño están en [content/site.json](content/site.json), que también edita el panel de administración. [tools/build.mjs](tools/build.mjs) genera las páginas a partir de él:
 
 ```powershell
 node tools/build.mjs
@@ -47,7 +48,9 @@ node tools/build.mjs
 | `web/assets/img/` | Imágenes WebP por servicio, con `thumbs/` de 640 y 1024 px |
 | `web/assets/video/` | Vídeos MP4 que usa la web |
 | `web/assets/graficos/` | Gráficos creados para la web: imagen para redes y patrón hexagonal |
-| `tools/` | Generador de páginas (`build.mjs`) y manifiesto de imágenes |
-| `deploy/`, `Dockerfile`, `.github/` | Configuración de despliegue |
+| `content/` | Contenido de la web (`site.json`): textos, fotos y diseño |
+| `tools/` | Generador de páginas (`build.mjs`), iconos y manifiesto de imágenes |
+| `server/`, `admin/` | Servidor y panel de administración ([guía](docs/03_Panel_Admin.md)) |
+| `deploy/`, `Dockerfile`, `Dockerfile.panel`, `.github/` | Configuración de despliegue |
 | `docs/` | Documentación del proyecto |
 | `_originales/` | JPEG, vídeos y logo originales (copia de seguridad, no se publica) |

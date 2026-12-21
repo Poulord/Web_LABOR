@@ -4,6 +4,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+### Añadido
+- Panel de administración en `/admin/` para editar la web sin programar:
+  - textos, fotos, galerías, iconos y datos de empresa;
+  - posición del texto, encuadre y oscurecido de la foto en la cabecera de cada servicio, y lado de la foto en «Qué hacemos»;
+  - catálogo de animaciones de entrada: cualquier servicio puede usar cualquiera de las seis, con sus textos y fotos;
+  - borrador con guardado automático, vista previa en ordenador y móvil, publicación e historial de versiones;
+  - subida de fotos, convertidas en el navegador a WebP en tres tamaños.
+- Acceso con cuentas de administración. La base de datos (SQLite) solo guarda esas cuentas, con contraseñas en scrypt y sesiones seguras; no hay datos de clientes.
+- Servidor Node sin dependencias (`npm start`), gestión de cuentas por terminal y `Dockerfile.panel`.
+- Guía del panel en `docs/03_Panel_Admin.md`.
+
+### Cambiado
+- El contenido de la web pasa de `tools/build.mjs` a `content/site.json`. Las páginas generadas no cambian.
+
 ## [0.6.1] - 2026-12-21
 
 ### Corregido
