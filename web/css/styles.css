@@ -341,6 +341,16 @@ p { margin: 0 0 1em; }
 @keyframes kenburns { to { transform: scale(1); } }
 .page-hero--plain { padding: clamp(4rem, 9vw, 6rem) 0 clamp(2.5rem, 5vw, 3.5rem); background: var(--navy-deep) url("../assets/graficos/patron-hex.svg"); }
 .page-hero--plain::before { display: none; }
+/* Opciones de diseño del panel Admin: encuadre de la foto (--fx-x/--fx-y), oscurecido (--shade) y alineación del texto */
+.page-hero img.page-hero__bg { object-position: var(--fx-x, 50%) var(--fx-y, 50%); }
+.page-hero::before { opacity: var(--shade, 1); }
+.page-hero--center::before { background: radial-gradient(ellipse at center, rgba(10,23,48,.9) 0%, rgba(10,23,48,.7) 55%, rgba(10,23,48,.35) 100%); }
+.page-hero--right::before { background: linear-gradient(260deg, rgba(10,23,48,.94) 0%, rgba(10,23,48,.75) 45%, rgba(10,23,48,.25) 100%); }
+.page-hero--center .container { text-align: center; }
+.page-hero--center h1, .page-hero--center .lead { margin-inline: auto; }
+.page-hero--center .btn-row { justify-content: center; }
+.page-hero--right .container { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.page-hero--right .btn-row { justify-content: flex-end; }
 
 /* ---------- Galería ---------- */
 .gallery { columns: 3 280px; column-gap: 1rem; }
@@ -557,7 +567,7 @@ ul.chips li { border: 1px solid var(--grey-300); background: var(--surface); bor
   .services { grid-template-columns: 1fr; grid-auto-rows: 260px; }
   .svc--star { grid-column: auto; grid-row: span 2; padding: 1.6rem; }
   .media-stack { margin-bottom: 14%; }
-  .page-hero::before { background: linear-gradient(180deg, rgba(10,23,48,.6) 0%, rgba(10,23,48,.82) 45%, rgba(10,23,48,.88) 100%); }
+  .page-hero::before, .page-hero--center::before, .page-hero--right::before { background: linear-gradient(180deg, rgba(10,23,48,.6) 0%, rgba(10,23,48,.82) 45%, rgba(10,23,48,.88) 100%); }
   /* Anillo más barato en móvil: sin mezcla de capas ni sombras grandes */
   .ring__disc { box-shadow: 0 6px 14px -8px rgba(0,32,80,.5); }
   .ring__disc::after { mix-blend-mode: normal; opacity: .5; }
@@ -627,8 +637,8 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 .hfx { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; container-type: size; }
 /* Marco con la proporción de la foto, recortado igual que object-fit: cover,
    para colocar elementos sobre lo que aparece en ella en cualquier pantalla */
-.fx-frame { position: absolute; z-index: 1; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--ar))); height: max(100cqh, calc(100cqw / var(--ar)));
-  translate: -50% -50%; transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
+.fx-frame { position: absolute; z-index: 1; left: var(--fx-x, 50%); top: var(--fx-y, 50%); width: max(100cqw, calc(100cqh * var(--ar))); height: max(100cqh, calc(100cqw / var(--ar)));
+  translate: calc(var(--fx-x, 50%) * -1) calc(var(--fx-y, 50%) * -1); transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
 /* Los efectos que ya son oscuros (mapa, columnas, capas de tierra) van por encima del degradado
    de contraste y por debajo del texto, para que también se vean en móvil */
 .fx-route, .fx-sort, .fx-depth { z-index: -1; }
@@ -813,7 +823,7 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 
 /* =========== LIMPIEZAS · antes y después =========== */
 .clean__dirty { position: absolute; inset: 0; animation: cleanWipe 1.6s cubic-bezier(.55, 0, .35, 1) .5s both; }
-.clean__dirty img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(.9) saturate(.8) brightness(.42) contrast(1.05); transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
+.clean__dirty img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx-x, 50%) var(--fx-y, 50%); filter: sepia(.9) saturate(.8) brightness(.42) contrast(1.05); transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
 .clean__dirty::after { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(40, 28, 12, .6) 1.2px, transparent 1.8px) 0 0 / 7px 7px, radial-gradient(rgba(90, 70, 40, .35) 2px, transparent 3px) 3px 4px / 23px 19px,
   radial-gradient(ellipse at 70% 30%, rgba(80, 60, 30, .35), transparent 55%), radial-gradient(ellipse at 35% 80%, rgba(60, 45, 25, .4), transparent 50%); }
 @keyframes cleanWipe { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); visibility: hidden; } }

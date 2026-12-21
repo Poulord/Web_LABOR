@@ -1,0 +1,24 @@
+# Web de ALBOR 2026 con panel de administración (Node, sin dependencias externas).
+#   docker build -f Dockerfile.panel -t albor-panel .
+#   docker run -d --name albor -p 8790:8790 \
+#     -v albor-datos:/app/data -v albor-fotos:/app/web/assets/img/subidas \
+#     -e ALBOR_HTTPS=1 albor-panel
+#   docker exec -it albor npm run admin:crear        → crea la primera cuenta
+#
+# Volúmenes (no se pierden al actualizar la imagen):
+#   /app/data                    cuentas (admin.db), contenido publicado (site.json), borrador, historial
+#   /app/web/assets/img/subidas  fotos subidas desde el panel
+# Pon delante un proxy con HTTPS (Caddy, nginx, Traefik…) y deja ALBOR_HTTPS=1 para que la cookie de sesión sea segura.
+FROM node:24-alpine
+WORKDIR /app
+COPY package.json ./
+COPY tools/ tools/
+COPY server/ server/
+COPY admin/ admin/
+COPY content/ content/
+COPY web/ web/
+RUN rm -f web/vercel.json web/_headers web/.nojekyll && mkdir -p data web/assets/img/subidas/thumbs && chown -R node:node /app
+USER node
+ENV NODE_ENV=production ALBOR_PORT=8790 ALBOR_SITE=/app/data/site.json
+EXPOSE 8790
+CMD ["node", "--disable-warning=ExperimentalWarning", "server/server.mjs"]
