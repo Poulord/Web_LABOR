@@ -1,32 +1,66 @@
-# Publica la carpeta web/ en GitHub Pages en cada push a main.
-# En el repositorio: Settings → Pages → Source: "GitHub Actions".
+# Publica la carpeta web/ en GitHub Pages a través de la rama gh-pages.
+#   - push a main    → raíz del sitio:      https://<usuario>.github.io/<repositorio>/
+#   - push a develop → subcarpeta /develop/: https://<usuario>.github.io/<repositorio>/develop/
+# En el repositorio: Settings → Pages → Source: «Deploy from a branch» → rama gh-pages, carpeta / (root).
+# Antes de publicar comprueba que web/ está al día con tools/build.mjs y que no falta ningún archivo.
 name: Publicar demo en GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: gh-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+
+      - uses: actions/setup-node@v4
         with:
-          path: web
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          node-version: 24
+
+      - name: Comprobar que web/ está generada y completa
+        run: |
+          node tools/build.mjs | tee build.log
+          if grep -q '^FALTAN' build.log; then echo "::error::Faltan archivos que la web enlaza (ver arriba)."; exit 1; fi
+          if ! git diff --quiet -- web/; then
+            git diff --stat -- web/
+            echo "::error::web/ no coincide con lo que genera tools/build.mjs. Ejecuta «node tools/build.mjs» y sube el resultado."
+            exit 1
+          fi
+
+      - name: Publicar en la rama gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then DEST="."; else DEST="develop"; fi
+          SITE="$RUNNER_TEMP/site"
+          mkdir -p "$SITE" && cd "$SITE"
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 origin gh-pages; then git checkout -q -B gh-pages FETCH_HEAD; fi
+          # main sustituye la raíz (sin tocar /develop/); develop solo sustituye /develop/.
+          if [ "$DEST" = "." ]; then
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name develop -exec rm -rf {} +
+          else
+            rm -rf develop && mkdir develop
+          fi
+          cp -a "$GITHUB_WORKSPACE/web/." "$DEST/"
+          rm -f "$DEST/vercel.json" "$DEST/_headers"
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then echo "Sin cambios que publicar."; exit 0; fi
+          git commit -q -m "Publicar ${BRANCH} (${GITHUB_SHA::7})"
+          git push -q origin gh-pages
+          echo "Publicado ${BRANCH} en ${DEST}"
