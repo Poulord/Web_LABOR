@@ -4,6 +4,26 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-21
+
+### Añadido
+- Modo oscuro opcional, con un botón en la cabecera. El tema claro sigue siendo el principal y la preferencia se recuerda.
+- Animación de entrada distinta en cada servicio:
+  - Derribos: muro que cae;
+  - Excavaciones: capas de terreno;
+  - Transportes: recorrido por la carretera;
+  - Residuos: clasificación;
+  - Vaciados: cajas que salen;
+  - Limpiezas: pasada de limpieza.
+- Botón «Pausar animación» en cada servicio.
+- Lista de mejoras solicitadas (`Mejoras.md`).
+
+### Corregido
+- El botón «Consultar mi zona» quedaba pegado a las zonas de cobertura.
+- Los botones de contacto que quedan solos al saltar de línea ahora se centran.
+- La etiqueta «Castilla-La Mancha» del radar se solapaba con «Toledo».
+- Rendimiento de las animaciones y accesibilidad, según la revisión: contraste de campos, orden del teclado y etiqueta del botón de tema.
+
 ## [0.2.0] - 2026-12-21
 
 ### Añadido
