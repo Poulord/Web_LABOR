@@ -61,6 +61,8 @@ const P = {
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   crane: '<path d="M7 21V3h2l11 4H9M4 21h8M17 7v5"/><rect x="15" y="12" width="4" height="3" rx=".5"/>',
   terrain: '<path d="M2 19h20M3 15l5-6 4 4 3-3 6 5"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
 };
 const icon = (n, cls = '') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -401,7 +403,7 @@ function layout({ file, title, desc, body, intro = '', bodyClass = '' }) {
 <html lang="es" class="no-js">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.className = 'js';</script>
+<script>document.documentElement.className = 'js';try{if(localStorage.getItem('albor-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${desc}">
@@ -441,12 +443,13 @@ ${intro}
 </div>
 <header class="header">
   <div class="container">
-    <a class="brand" href="index.html" aria-label="ALBOR 2026, inicio"><img src="assets/logo/logo-albor-transparente.webp" width="577" height="463" alt="ALBOR 2026 · Transportes, servicios, soluciones"></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">${icon('menu')}</button>
+    <a class="brand" href="index.html" aria-label="ALBOR 2026, inicio"><img id="brand-logo" src="assets/logo/logo-albor-transparente.webp" data-dark="assets/logo/logo-albor-blanco.webp" width="577" height="463" alt="ALBOR 2026 · Transportes, servicios, soluciones"><script>if(document.documentElement.dataset.theme==='dark'){var l=document.getElementById('brand-logo');l.dataset.light=l.getAttribute('src');l.src=l.dataset.dark}</script></a>
     <nav class="nav" id="nav" aria-label="Principal">
       ${NAV.map(([h, l, star]) => `<a href="${h}"${current(h)}${star ? ' class="nav__star"' : ''}>${l}</a>`).join('\n      ')}
       <a class="btn btn--primary" href="contacto.html"${current('contacto.html')}>Pide presupuesto</a>
     </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">${icon('menu')}</button>
   </div>
 </header>
 <main id="main">
@@ -568,7 +571,7 @@ const radar = () => `<div class="radar" aria-hidden="true" data-pause-offscreen>
     <circle cx="250" cy="250" r="240" fill="url(#rg)"/>
     ${[80, 150, 220].map(r => `<circle cx="250" cy="250" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 6"/>`).join('')}
     <g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="17" font-weight="600" letter-spacing="1.5" fill="currentColor" fill-opacity=".75" text-anchor="middle">
-      <text x="250" y="160">MADRID</text><text x="120" y="275">TALAVERA</text><text x="365" y="300">CASTILLA-LA MANCHA</text><text x="250" y="45">RESTO DE ESPAÑA, SEGÚN OBRA</text>
+      <text x="250" y="160">MADRID</text><text x="120" y="275">TALAVERA</text><text x="345" y="372">CASTILLA-LA MANCHA</text><text x="250" y="45">RESTO DE ESPAÑA, SEGÚN OBRA</text>
     </g>
     <circle cx="250" cy="250" r="14" fill="#7e9a34"/><circle cx="250" cy="250" r="6" fill="#fff"/>
     <text x="250" y="292" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="24" font-weight="700" letter-spacing="2" fill="currentColor">TOLEDO</text>
@@ -717,6 +720,50 @@ ${ctaBlock()}`;
 /* ------------------------------------------------------------------ */
 /* Páginas de servicio                                                 */
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Animación de entrada de cada servicio (estilos en styles.css, «.hfx») */
+/* ------------------------------------------------------------------ */
+// Valores pseudoaleatorios con semilla: el HTML generado es siempre el mismo.
+const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fmt = (n) => +n.toFixed(2);
+function heroFx(slug) {
+  const rnd = seeded(slug.length * 7919);
+  let inner = '';
+  if (slug === 'derribos-demoliciones') {
+    // Muro de 8×5 bloques que cae desde el punto de impacto (arriba a la derecha, donde está la máquina)
+    const blocks = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+      const dist = Math.hypot(c - 6, r - 1);
+      blocks.push(`<span class="hfx__block" style="--d:${fmt(.3 + dist * .06 + rnd() * .08)}s;--x:${Math.round((c - 4) * 6 + (rnd() - .5) * 60)}px;--r:${Math.round((rnd() - .5) * 70)}deg"></span>`);
+    }
+    const motes = Array.from({ length: 8 }, (_, i) => `<span class="hfx__mote hfx__loop" style="left:${Math.round(8 + rnd() * 84)}%;bottom:${Math.round(rnd() * 30)}%;animation-delay:${fmt(1.6 + i * 1.3)}s"></span>`).join('');
+    inner = `<div class="hfx__wall hfx__cover">${blocks.join('')}</div>
+    <svg class="hfx__crack hfx__cover" viewBox="0 0 1000 500" preserveAspectRatio="none"><path d="M780 120 L740 180 L760 230 L700 300 L720 350 L660 430 M760 230 L840 270 L830 330 M700 300 L620 290"/></svg>
+    <span class="hfx__dust"></span>${motes}`;
+  } else if (slug === 'excavaciones') {
+    const tones = [['#4a3a26', '#3d2f1f'], ['#3b2e1e', '#302518'], ['#2e2418', '#251d14'], ['#1f1a14', '#16130f']];
+    inner = tones.map(([c1, c2], i) => `<span class="hfx__layer hfx__cover" style="--i:${i};--c1:${c1};--c2:${c2};--d:${fmt(.15 + i * .17)}s"></span>`).join('') +
+      `<div class="hfx__topo"><svg class="hfx__loop" viewBox="0 0 400 400">${[40, 75, 110, 145, 180].map((r, i) => `<ellipse cx="${200 + i * 4}" cy="${200 - i * 3}" rx="${r}" ry="${fmt(r * .72)}"/>`).join('')}</svg></div>`;
+  } else if (slug === 'transportes') {
+    const streaks = Array.from({ length: 6 }, (_, i) => `<span class="hfx__streak" style="top:${Math.round(18 + rnd() * 64)}%;--d:${fmt(.1 + i * .1)}s"></span>`).join('');
+    inner = `<span class="hfx__shutter hfx__cover"></span>${streaks}<span class="hfx__lane hfx__loop"></span>`;
+  } else if (slug === 'gestion-residuos') {
+    const colors = ['#0a1730', '#11264a', '#1e3317', '#0d1d3e', '#2a3a1a', '#0a1730'];
+    inner = `<div class="hfx__slats hfx__cover">${colors.map((c, i) => `<span class="hfx__slat" style="--c:${c};--d:${fmt(.15 + i * .08)}s"></span>`).join('')}</div>
+    <div class="hfx__cycle"><svg class="hfx__loop" viewBox="0 0 200 200"><path d="M100 30 A70 70 0 0 1 160 65 M150 48 L160 65 L141 70"/><path d="M160 135 A70 70 0 0 1 100 170 M118 160 L100 170 L108 151"/><path d="M40 135 A70 70 0 0 1 40 65 M30 82 L40 65 L52 82"/></svg></div>`;
+  } else if (slug === 'vaciados') {
+    const boxes = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) boxes.push(`<span class="hfx__box" style="--d:${fmt(.15 + (6 - c) * .1 + r * .04 + rnd() * .05)}s"></span>`);
+    inner = `<div class="hfx__boxes hfx__cover">${boxes.join('')}</div><span class="hfx__beam hfx__loop"></span>`;
+  } else if (slug === 'limpiezas') {
+    const sparks = Array.from({ length: 7 }, (_, i) => `<span class="hfx__spark hfx__loop" style="left:${Math.round(40 + rnd() * 55)}%;top:${Math.round(10 + rnd() * 75)}%;animation-delay:${fmt(1.6 + i * .45)}s"></span>`).join('');
+    inner = `<span class="hfx__dirt hfx__cover"></span><span class="hfx__sweep"></span>${sparks}`;
+  }
+  return `<div class="hfx hfx--${slug}" aria-hidden="true" data-pause-offscreen>
+    ${inner}
+  </div>`;
+}
+
 // Galería ordenada en mosaico: la primera foto es la destacada (2×2) y el resto se reparten
 // para que las filas queden siempre completas (4 columnas en escritorio, 2 en móvil).
 function photoGrid(list) {
@@ -745,8 +792,10 @@ function servicePage(s) {
   const sAbout = bg(), sFeat = bg();
   const sGallery = bg(), sVideos = s.videos.length ? bg() : '', sFaq = bg(), sOthers = bg();
   const body = `
-<section class="page-hero">
+<section class="page-hero page-hero--fx page-hero--${s.slug}">
   ${img(s.hero, { cls: 'page-hero__bg', eager: true, alt: '', sizes: '(max-width:760px) 380px, 100vw' })}
+  ${heroFx(s.slug)}
+  <button class="motion-btn" type="button" data-motion-toggle aria-pressed="false">${icon('pause')}<span>Pausar animación</span></button>
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Inicio</a> / ${s.title}</div>
     <span class="eyebrow">${s.claim}</span>
@@ -944,6 +993,7 @@ const cookies = () => legal('cookies.html', 'Política de cookies', `
 <table>
 <tr><th>Nombre</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr>
 <tr><td>albor-consent-v1</td><td>Almacenamiento local (técnico)</td><td>Recordar tu elección sobre cookies</td><td>Hasta que lo borres</td></tr>
+<tr><td>albor-theme</td><td>Almacenamiento local (preferencia)</td><td>Recordar si has activado el modo oscuro</td><td>Hasta que lo borres</td></tr>
 <tr><td>albor-intro</td><td>Almacenamiento de sesión (técnico)</td><td>No repetir la animación inicial en la misma visita</td><td>Hasta cerrar el navegador</td></tr>
 </table>
 <p>No usamos cookies de analítica ni de publicidad. Las tipografías se cargan desde Google Fonts ${pend('alojarlas en el propio servidor antes de publicar, para no enviar la IP a Google')}.</p>
@@ -970,7 +1020,7 @@ function guia() {
   <div class="swatches">${sw.map(([n, h, u]) => `<div class="swatch"><div class="swatch__color" style="background:${h}"></div><div class="swatch__info"><strong>${n}</strong>${h}<br><span style="color:var(--text-soft)">${u}</span></div></div>`).join('')}</div>
 
   <div class="section-head" style="margin-top:4rem"><span class="eyebrow">Tipografía</span><h2>Barlow Condensed + Barlow</h2></div>
-  <h1 style="color:var(--navy)">Titular H1</h1><h2>Titular H2 de sección</h2><h3>Titular H3 de tarjeta</h3>
+  <h1 style="color:var(--heading)">Titular H1</h1><h2>Titular H2 de sección</h2><h3>Titular H3 de tarjeta</h3>
   <p class="lead">Texto destacado (lead): frases cortas y directas, de tú, sin presión comercial.</p>
   <p>Texto normal en Barlow. Los titulares van en mayúsculas y condensados, como en los carteles de la empresa.</p>
 
