@@ -444,12 +444,12 @@ ${intro}
 <header class="header">
   <div class="container">
     <a class="brand" href="index.html" aria-label="ALBOR 2026, inicio"><img id="brand-logo" src="assets/logo/logo-albor-transparente.webp" data-dark="assets/logo/logo-albor-blanco.webp" width="577" height="463" alt="ALBOR 2026 · Transportes, servicios, soluciones"><script>if(document.documentElement.dataset.theme==='dark'){var l=document.getElementById('brand-logo');l.dataset.light=l.getAttribute('src');l.src=l.dataset.dark}</script></a>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">${icon('menu')}</button>
     <nav class="nav" id="nav" aria-label="Principal">
       ${NAV.map(([h, l, star]) => `<a href="${h}"${current(h)}${star ? ' class="nav__star"' : ''}>${l}</a>`).join('\n      ')}
       <a class="btn btn--primary" href="contacto.html"${current('contacto.html')}>Pide presupuesto</a>
     </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">${icon('menu')}</button>
   </div>
 </header>
 <main id="main">
@@ -1020,7 +1020,7 @@ function guia() {
   <div class="swatches">${sw.map(([n, h, u]) => `<div class="swatch"><div class="swatch__color" style="background:${h}"></div><div class="swatch__info"><strong>${n}</strong>${h}<br><span style="color:var(--text-soft)">${u}</span></div></div>`).join('')}</div>
 
   <div class="section-head" style="margin-top:4rem"><span class="eyebrow">Tipografía</span><h2>Barlow Condensed + Barlow</h2></div>
-  <h1 style="color:var(--navy)">Titular H1</h1><h2>Titular H2 de sección</h2><h3>Titular H3 de tarjeta</h3>
+  <h1 style="color:var(--heading)">Titular H1</h1><h2>Titular H2 de sección</h2><h3>Titular H3 de tarjeta</h3>
   <p class="lead">Texto destacado (lead): frases cortas y directas, de tú, sin presión comercial.</p>
   <p>Texto normal en Barlow. Los titulares van en mayúsculas y condensados, como en los carteles de la empresa.</p>
 

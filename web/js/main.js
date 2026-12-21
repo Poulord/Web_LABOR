@@ -82,6 +82,11 @@
     if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
     try { root.dataset.theme ? localStorage.setItem('albor-theme', 'dark') : localStorage.removeItem('albor-theme'); } catch (e) {}
     syncTheme();
+  addEventListener('storage', e => {
+    if (e.key !== 'albor-theme') return;
+    if (e.newValue === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    syncTheme();
+  });
   }));
   syncTheme();
 

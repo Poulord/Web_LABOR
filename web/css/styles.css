@@ -133,7 +133,7 @@ p { margin: 0 0 1em; }
 .theme-toggle:hover { border-color: var(--heading); }
 .theme-toggle svg { width: 20px; height: 20px; }
 .theme-toggle .i-sun { display: none; }
-@media (min-width: 1081px) { .nav { order: 1; } .theme-toggle { order: 2; } }
+
 .brand img { height: 52px; width: auto; }
 .nav { display: flex; align-items: center; gap: .2rem; }
 .nav a {
@@ -557,7 +557,7 @@ ul.chips li { border: 1px solid var(--grey-300); background: var(--surface); bor
   .services { grid-template-columns: 1fr; grid-auto-rows: 260px; }
   .svc--star { grid-column: auto; grid-row: span 2; padding: 1.6rem; }
   .media-stack { margin-bottom: 14%; }
-  .page-hero::before { background: rgba(10,23,48,.82); }
+  .page-hero::before { background: linear-gradient(180deg, rgba(10,23,48,.6) 0%, rgba(10,23,48,.82) 45%, rgba(10,23,48,.88) 100%); }
   /* Anillo más barato en móvil: sin mezcla de capas ni sombras grandes */
   .ring__disc { box-shadow: 0 6px 14px -8px rgba(0,32,80,.5); }
   .ring__disc::after { mix-blend-mode: normal; opacity: .5; }
@@ -638,7 +638,7 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 
 /* Detalles en bucle: se paran si no se ven o si se pausa el movimiento */
 .is-offscreen .hfx__loop, .motion-paused .hfx__loop, .motion-paused .page-hero__bg { animation-play-state: paused !important; }
-.page-hero .motion-btn { right: 1.25rem; bottom: 1.25rem; background: rgba(10, 23, 48, .55); border-color: rgba(255,255,255,.3); color: #e3e8f2; }
+.page-hero .motion-btn { right: 1.25rem; top: 1.25rem; bottom: auto; background: rgba(10, 23, 48, .55); border-color: rgba(255,255,255,.3); color: #e3e8f2; }
 .page-hero .motion-btn:hover { color: #fff; border-color: #fff; }
 
 /* ---------- Derribos: el muro cae por bloques desde el punto de impacto ---------- */
@@ -649,7 +649,7 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 .hfx--derribos-demoliciones .hfx__dust { position: absolute; left: -10%; right: -10%; bottom: -30%; height: 70%; background: radial-gradient(ellipse at 50% 70%, rgba(214, 204, 184, .32), transparent 62%); opacity: 0; animation: fxDust 2.2s ease-out .55s both; }
 .hfx--derribos-demoliciones .hfx__mote { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(230, 222, 205, .45); animation: fxMote 11s linear infinite; }
 @keyframes fxShake { 25% { transform: translate(-4px, 2px); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, 1px); } 100% { transform: none; } }
-@keyframes fxFall { 0% { transform: none; } 100% { transform: translate(var(--x), 115vh) rotate(var(--r)); visibility: hidden; } }
+@keyframes fxFall { 0% { transform: none; } 100% { transform: translate(var(--x), 620%) rotate(var(--r)); visibility: hidden; } }
 @keyframes fxDraw { to { stroke-dashoffset: 0; } }
 @keyframes fxFade { to { opacity: 0; } }
 @keyframes fxDust { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); visibility: hidden; } }
@@ -715,10 +715,13 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
   .hfx--derribos-demoliciones .hfx__wall { grid-template-columns: repeat(4, 1fr); }
   .hfx--derribos-demoliciones .hfx__block:nth-child(n+21) { display: none; }
   .page-hero--fx { --fx-text: .45s; }
-  .page-hero .motion-btn { bottom: .75rem; right: .75rem; }
+  .page-hero .motion-btn { top: .75rem; right: .75rem; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hfx { display: none; }
   .js .page-hero--fx .container > * { animation: none; }
   .page-hero--transportes img.page-hero__bg { animation: none; }
 }
+html[data-theme="dark"] .media-stack__float { border-color: var(--surface); }
+html[data-theme="dark"] .feature__icon, html[data-theme="dark"] .contact-card__icon, html[data-theme="dark"] .step__icon { background: #1f4a8a; }
+.field input::placeholder, .field textarea::placeholder { color: var(--text-soft); opacity: .8; }
