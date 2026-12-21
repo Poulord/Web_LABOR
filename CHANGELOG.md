@@ -4,6 +4,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.6.2] - 2026-12-21
+
 ### Añadido
 - Licencia privativa (todos los derechos reservados) a nombre de Transportes Albor 2026, S.L.U.
 
