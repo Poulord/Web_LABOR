@@ -618,109 +618,91 @@ html[data-theme="dark"] .hero h1 .w.accent { color: var(--olive-light); }
 html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: var(--text-soft); }
 
 /* =========================================================
-   Animación de entrada de cada servicio (hero).
-   Cada página cuenta su trabajo con un movimiento distinto y termina en la
-   foto fija de siempre, con un único detalle sutil en bucle.
-   Solo transform, opacity y clip-path; sin JavaScript.
-   Desactivada con «reducir movimiento» y en navegadores sin JS.
+   Animación de entrada de cada servicio (hero), estilo panel de seguimiento.
+   La foto se revela, unos recuadros de detección marcan lo que se ve en ella
+   y a la derecha se apilan tres avisos del trabajo. Después solo queda un
+   leve movimiento de seguimiento en los recuadros.
+   Pocas piezas y solo transform, opacity y clip-path, sin JavaScript.
+   Desactivada con «reducir movimiento».
    ========================================================= */
-.hfx { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-.no-js .hfx { display: none; }
-.no-js .hfx__cover { display: none; }
+.page-hero--fx::before { background: linear-gradient(100deg, rgba(10,23,48,.92) 0%, rgba(10,23,48,.62) 42%, rgba(10,23,48,.12) 75%, rgba(10,23,48,.05) 100%); }
+@media (max-width: 760px) { .page-hero--fx::before { background: linear-gradient(180deg, rgba(10,23,48,.45) 0%, rgba(10,23,48,.8) 45%, rgba(10,23,48,.88) 100%); } }
+.hfx { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; container-type: size; }
 
-/* Entrada del texto, después del movimiento */
-.js .page-hero--fx .container > * { animation: fxText .7s var(--ease) both; animation-delay: calc(var(--fx-text, .7s) + var(--k, 0) * .07s); }
+/* Marco con la proporción de la foto, recortado igual que object-fit: cover,
+   para que los recuadros caigan siempre sobre la máquina en cualquier pantalla */
+.hud__frame { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--ar))); height: max(100cqh, calc(100cqw / var(--ar)));
+  translate: -50% -50%; transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
+
+/* Revelado de la foto: velo que se aclara y una línea que barre de arriba abajo */
+.hud__veil { position: absolute; inset: 0; background: #0a1730; animation: hudOut .9s ease .15s both; }
+.hud__scan { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0 97%, rgba(191, 208, 138, .7) 99.6%, transparent); animation: hudScan 1.1s cubic-bezier(.5, 0, .3, 1) .1s both; }
+@keyframes hudOut { to { opacity: 0; visibility: hidden; } }
+@keyframes hudScan { 0% { transform: translateY(-100%); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; visibility: hidden; } }
+
+/* Recuadros de detección */
+.hud__box { position: absolute; border: 1px solid rgba(255, 255, 255, .28);
+  --c: rgba(255, 255, 255, .95);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 14px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 14px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 14px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 14px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 14px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 14px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 14px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 14px;
+  background-repeat: no-repeat;
+  animation: hudBox .55s cubic-bezier(.2, .8, .2, 1) var(--d) both, hudTrack var(--t) ease-in-out calc(var(--d) + .6s) infinite alternate; }
+@keyframes hudBox { from { opacity: 0; scale: 1.14; } to { opacity: 1; scale: 1; } }
+@keyframes hudTrack { to { translate: 4px -3px; } }
+.hud__tag { position: absolute; left: -1px; bottom: calc(100% + 4px); display: flex; gap: .5em; align-items: center; white-space: nowrap; padding: 3px 7px;
+  font: 600 .68rem/1.2 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase;
+  background: rgba(10, 23, 48, .78); color: #fff; animation: hudType .45s steps(12, end) calc(var(--d) + .3s) both; }
+.hud__tag--in { bottom: auto; top: 4px; left: 4px; }
+.hud__tag b { font-weight: 600; }
+.hud__tag i { font-style: normal; color: var(--olive-light); }
+.hud__tag i::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .45em; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+@keyframes hudType { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Línea que une los recuadros */
+.hud__link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hud__link polyline { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: hudDraw .9s ease 1.5s forwards; }
+@keyframes hudDraw { to { stroke-dashoffset: 0; } }
+
+/* Avisos que se apilan a la derecha (solo en pantallas anchas, donde no tapan el texto) */
+.hud-cards { position: absolute; z-index: 0; right: max(1.25rem, calc((100% - var(--container)) / 2)); top: 5.25rem; width: 300px; margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; pointer-events: none; }
+.hud-cards li { display: grid; grid-template-columns: 30px 1fr auto; gap: .7rem; align-items: center; padding: .7rem .85rem; border-radius: 10px;
+  background: rgba(14, 26, 50, .88); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  animation: hudCard .55s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+.hud-cards b { display: block; font-size: .88rem; font-weight: 600; color: #fff; line-height: 1.25; }
+.hud-cards small { display: block; font-size: .75rem; color: #aab6cf; margin-top: .1rem; }
+.hud-cards time { align-self: start; font: .7rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #8b97ad; }
+.hud-cards__ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: rgba(126, 154, 52, .25); }
+.hud-cards__ico svg { width: 15px; height: 15px; fill: none; stroke: var(--olive-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes hudCard { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 1180px) { .hud-cards { display: none; } }
+
+/* Entrada del texto */
+.js .page-hero--fx .container > * { animation: fxText .7s var(--ease) both; animation-delay: calc(var(--fx-text, .5s) + var(--k, 0) * .07s); }
 .page-hero--fx .container > :nth-child(2) { --k: 1; }
 .page-hero--fx .container > :nth-child(3) { --k: 2; }
 .page-hero--fx .container > :nth-child(4) { --k: 3; }
 .page-hero--fx .container > :nth-child(5) { --k: 4; }
 @keyframes fxText { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-/* Detalles en bucle: se paran si no se ven o si se pausa el movimiento */
-.is-offscreen .hfx__loop, .motion-paused .hfx__loop, .motion-paused .page-hero__bg { animation-play-state: paused !important; }
+/* Pausa: el seguimiento se para si no se ve o si se pulsa «Pausar animación» */
+.is-offscreen .hfx__loop, .motion-paused .hfx__loop, .motion-paused .page-hero__bg, .motion-paused .hud__frame { animation-play-state: paused !important; }
 .page-hero .motion-btn { right: 1.25rem; top: 1.25rem; bottom: auto; background: rgba(10, 23, 48, .55); border-color: rgba(255,255,255,.3); color: #e3e8f2; }
 .page-hero .motion-btn:hover { color: #fff; border-color: #fff; }
 
-/* ---------- Derribos: el muro cae por bloques desde el punto de impacto ---------- */
-.hfx--derribos-demoliciones .hfx__wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); animation: fxShake .3s steps(4) .15s both; }
-.hfx--derribos-demoliciones .hfx__block { background: linear-gradient(160deg, #13234a, #0a1730); outline: 1px solid rgba(255,255,255,.05); outline-offset: -1px; animation: fxFall .95s cubic-bezier(.55, 0, .85, .35) var(--d) both; }
-.hfx--derribos-demoliciones .hfx__crack { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hfx--derribos-demoliciones .hfx__crack path { fill: none; stroke: var(--olive-light); stroke-width: 2.5; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: fxDraw .35s ease-out .1s forwards, fxFade .3s ease .5s forwards; }
-.hfx--derribos-demoliciones .hfx__dust { position: absolute; left: -10%; right: -10%; bottom: -30%; height: 70%; background: radial-gradient(ellipse at 50% 70%, rgba(214, 204, 184, .32), transparent 62%); opacity: 0; animation: fxDust 2.2s ease-out .55s both; }
-.hfx--derribos-demoliciones .hfx__mote { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(230, 222, 205, .45); animation: fxMote 11s linear infinite; }
-@keyframes fxShake { 25% { transform: translate(-4px, 2px); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, 1px); } 100% { transform: none; } }
-@keyframes fxFall { 0% { transform: none; } 100% { transform: translate(var(--x), 620%) rotate(var(--r)); visibility: hidden; } }
-@keyframes fxDraw { to { stroke-dashoffset: 0; } }
-@keyframes fxFade { to { opacity: 0; } }
-@keyframes fxDust { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); visibility: hidden; } }
-@keyframes fxMote { from { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(40px, -260px); opacity: 0; } }
-
-/* ---------- Excavaciones: se retiran las capas del terreno, de arriba abajo ---------- */
-.hfx--excavaciones .hfx__layer { position: absolute; left: 0; width: 125%; height: 25.5%; top: calc(var(--i) * 25%); border-bottom: 2px solid rgba(0,0,0,.25);
-  background: linear-gradient(180deg, var(--c1), var(--c2)), repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, transparent 2px 14px);
-  border-radius: 0 50% 50% 0 / 0 100% 100% 0; animation: fxScoop .85s cubic-bezier(.7, 0, .25, 1) var(--d) both; }
-@keyframes fxScoop { from { transform: none; } to { transform: translateX(-102%); visibility: hidden; } }
-.hfx--excavaciones .hfx__topo { position: absolute; right: -8%; top: 50%; width: min(60vw, 720px); aspect-ratio: 1; translate: 0 -50%; opacity: 0; animation: fxIn 1.2s ease 1.1s forwards; }
-.hfx--excavaciones .hfx__topo svg { width: 100%; height: 100%; animation: fxSpin 90s linear infinite; }
-.hfx--excavaciones .hfx__topo ellipse { fill: none; stroke: rgba(191, 208, 138, .16); stroke-width: 1.2; }
-@keyframes fxIn { to { opacity: 1; } }
-@keyframes fxSpin { to { transform: rotate(360deg); } }
-
-/* ---------- Transportes: la cámara recorre la carretera y frena ---------- */
-.page-hero--transportes img.page-hero__bg { animation: fxPan 1.9s cubic-bezier(.15, .7, .2, 1) both, kenburns 14s ease-out 1.9s forwards; }
-@keyframes fxPan { from { transform: translateX(-7%) scale(1.22); } to { transform: scale(1.06); } }
-.hfx--transportes .hfx__shutter { position: absolute; inset: 0; background: linear-gradient(90deg, #0a1730 85%, rgba(10,23,48,0)); animation: fxShutter .85s cubic-bezier(.7, 0, .3, 1) .15s both; }
-@keyframes fxShutter { to { transform: translateX(-110%); visibility: hidden; } }
-.hfx--transportes .hfx__streak { position: absolute; left: 0; height: 2px; width: 32%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); opacity: 0; animation: fxStreak .7s ease-in var(--d) both; }
-@keyframes fxStreak { 0% { transform: translateX(110vw); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateX(-40vw); opacity: 0; visibility: hidden; } }
-.hfx--transportes .hfx__lane { position: absolute; left: -1932px; width: calc(100% + 2024px); bottom: 9%; height: 4px; opacity: .55; will-change: transform;
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 46px, transparent 46px 92px); margin-left: 0;
-  animation: fxLaneFast 1.9s cubic-bezier(.15, .7, .2, 1) both, fxLaneSlow 5s linear 1.9s infinite; }
-@keyframes fxLaneFast { from { transform: translateX(1840px); } to { transform: none; } }
-@keyframes fxLaneSlow { from { transform: none; } to { transform: translateX(-92px); } }
-
-/* ---------- Residuos: los materiales se clasifican en columnas ---------- */
-.hfx--gestion-residuos .hfx__slats { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
-.hfx--gestion-residuos .hfx__slat { background: var(--c); animation: fxSort .8s cubic-bezier(.75, 0, .25, 1) var(--d) both; }
-.hfx--gestion-residuos .hfx__slat:nth-child(odd) { --to: -102%; }
-.hfx--gestion-residuos .hfx__slat:nth-child(even) { --to: 102%; }
-@keyframes fxSort { 0% { transform: none; } 30% { transform: translateY(calc(var(--to) * -.04)); } 100% { transform: translateY(var(--to)); visibility: hidden; } }
-.hfx--gestion-residuos .hfx__cycle { position: absolute; right: 6%; top: 50%; width: min(38vw, 420px); aspect-ratio: 1; translate: 0 -50%; opacity: .9; animation: fxSettle 1s ease 1.4s forwards; }
-.hfx--gestion-residuos .hfx__cycle svg { width: 100%; height: 100%; animation: fxSpin 60s linear infinite; }
-.hfx--gestion-residuos .hfx__cycle path { fill: none; stroke: var(--olive-light); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: fxDraw 1s cubic-bezier(.6, 0, .2, 1) .55s forwards; }
-@keyframes fxSettle { to { opacity: .2; } }
-
-/* ---------- Vaciados: el espacio se vacía caja a caja hacia la salida ---------- */
-.hfx--vaciados .hfx__boxes { position: absolute; z-index: 0; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; padding: 6px; }
-.hfx--vaciados .hfx__boxes::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #0a1730; animation: fxOut .4s ease 1.3s both; }
-@keyframes fxOut { to { opacity: 0; visibility: hidden; } }
-.hfx--vaciados .hfx__box { position: relative; border-radius: 6px; background: linear-gradient(160deg, #3c3a3a, #2a2827); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); animation: fxCarry .6s cubic-bezier(.6, 0, .9, .5) var(--d) both; }
-.hfx--vaciados .hfx__box::after { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 12%; background: rgba(191, 208, 138, .35); }
-@keyframes fxCarry { 0% { transform: none; } 25% { transform: translateY(-8px); } 100% { transform: translate(110vw, -8px); visibility: hidden; } }
-.hfx--vaciados .hfx__beam { position: absolute; top: -20%; bottom: -20%; width: 28%; left: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); transform: skewX(-14deg) translateX(-140%); animation: fxBeam 9s ease-in-out 1.6s infinite; }
-@keyframes fxBeam { 0% { transform: skewX(-14deg) translateX(-140%); } 55%, 100% { transform: skewX(-14deg) translateX(460%); } }
-
-/* ---------- Limpiezas: una pasada limpia la imagen de izquierda a derecha ---------- */
-.hfx--limpiezas .hfx__dirt { position: absolute; top: 0; bottom: 0; left: -20%; width: 125%; background: rgba(46, 42, 34, .82) radial-gradient(rgba(150, 135, 105, .4) 1px, transparent 1.5px) 0 0 / 9px 9px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%); mask-image: linear-gradient(90deg, transparent 0, #000 16%);
-  animation: fxWipe 1.5s cubic-bezier(.6, 0, .3, 1) .2s both; }
-@keyframes fxWipe { from { transform: none; } to { transform: translateX(100%); visibility: hidden; } }
-.hfx--limpiezas .hfx__sweep { position: absolute; top: -10%; bottom: -10%; left: 0; width: 9%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-160%) skewX(-10deg); animation: fxSweep 1.5s cubic-bezier(.6, 0, .3, 1) .2s both; }
-@keyframes fxSweep { from { transform: translateX(-160%) skewX(-10deg); opacity: 1; } 92% { opacity: 1; } to { transform: translateX(1250%) skewX(-10deg); opacity: 0; } }
-.hfx--limpiezas .hfx__spark { position: absolute; width: 10px; height: 10px; background: linear-gradient(45deg, transparent 42%, #fff 50%, transparent 58%), linear-gradient(-45deg, transparent 42%, #fff 50%, transparent 58%); opacity: 0; animation: fxTwinkle 3.2s ease-in-out infinite; }
-@keyframes fxTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: .55; transform: scale(1) rotate(45deg); } }
-
 @media (max-width: 760px) {
-  .hfx--gestion-residuos .hfx__cycle, .hfx--excavaciones .hfx__topo { opacity: 0; display: none; }
-  .hfx--derribos-demoliciones .hfx__wall { grid-template-columns: repeat(4, 1fr); }
-  .hfx--derribos-demoliciones .hfx__block:nth-child(n+21) { display: none; }
-  .page-hero--fx { --fx-text: .45s; }
+  .hud__box:nth-of-type(n+3) { display: none; }
+  .hud__box { --c: rgba(255, 255, 255, .8); }
+  .hud__link { display: none; }
+  .hud__tag { display: none; }
+  .page-hero--fx { --fx-text: .35s; }
   .page-hero .motion-btn { top: .75rem; right: .75rem; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hfx { display: none; }
+  .hfx, .hud-cards { display: none; }
   .js .page-hero--fx .container > * { animation: none; }
-  .page-hero--transportes img.page-hero__bg { animation: none; }
 }
 html[data-theme="dark"] .media-stack__float { border-color: var(--surface); }
 html[data-theme="dark"] .feature__icon, html[data-theme="dark"] .contact-card__icon, html[data-theme="dark"] .step__icon { background: #1f4a8a; }

@@ -4,6 +4,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-21
+
+### Cambiado
+- Nueva animación de entrada en las páginas de servicio, al estilo de un panel de seguimiento: recuadros de detección sobre la foto y avisos del trabajo que se apilan. Es más ligera y en móvil se simplifica.
+- El degradado del hero de los servicios deja ver mejor la foto por la derecha.
+
 ## [0.3.0] - 2026-12-21
 
 ### Añadido
