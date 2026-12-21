@@ -618,22 +618,25 @@ html[data-theme="dark"] .hero h1 .w.accent { color: var(--olive-light); }
 html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: var(--text-soft); }
 
 /* =========================================================
-   Animación de entrada de cada servicio (hero), estilo panel de seguimiento.
-   La foto se revela, unos recuadros de detección marcan lo que se ve en ella
-   y a la derecha se apilan tres avisos del trabajo. Después solo queda un
-   leve movimiento de seguimiento en los recuadros.
-   Pocas piezas y solo transform, opacity y clip-path, sin JavaScript.
-   Desactivada con «reducir movimiento».
+   Animaciones de entrada de los servicios (hero). Duran 5 s como mucho.
+   Cada página tiene su propio estilo (ver heroFx en tools/build.mjs).
+   Solo se anima transform, opacity y clip-path; las capas que tapan la foto
+   terminan ocultas y lo que sigue en bucle es mínimo y se puede pausar.
+   Con «reducir movimiento» no se muestran.
    ========================================================= */
-.page-hero--fx::before { background: linear-gradient(100deg, rgba(10,23,48,.92) 0%, rgba(10,23,48,.62) 42%, rgba(10,23,48,.12) 75%, rgba(10,23,48,.05) 100%); }
-@media (max-width: 760px) { .page-hero--fx::before { background: linear-gradient(180deg, rgba(10,23,48,.45) 0%, rgba(10,23,48,.8) 45%, rgba(10,23,48,.88) 100%); } }
 .hfx { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; container-type: size; }
-
 /* Marco con la proporción de la foto, recortado igual que object-fit: cover,
-   para que los recuadros caigan siempre sobre la máquina en cualquier pantalla */
-.hud__frame { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--ar))); height: max(100cqh, calc(100cqw / var(--ar)));
+   para colocar elementos sobre lo que aparece en ella en cualquier pantalla */
+.fx-frame { position: absolute; z-index: 1; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--ar))); height: max(100cqh, calc(100cqw / var(--ar)));
   translate: -50% -50%; transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
+/* Los efectos que ya son oscuros (mapa, columnas, capas de tierra) van por encima del degradado
+   de contraste y por debajo del texto, para que también se vean en móvil */
+.fx-route, .fx-sort, .fx-depth { z-index: -1; }
+@keyframes fxShow { to { opacity: 1; } }
+@keyframes fxOff { to { opacity: 0; } }
+.fx-mono { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
 
+/* =========== DERRIBOS · secuencia cinematográfica =========== */
 /* ---------- Secuencia de entrada: dos tomas desde ángulos distintos y la foto final ----------
    0–1,5 s toma 1 · 1,25–3 s toma 2 en modo «escaneo» · 2,7 s entra la foto principal.
    Cada toma es una capa con su propio movimiento de cámara (solo transform) y el
@@ -692,6 +695,77 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 .seq-chap__dots i:nth-child(1) { --a: .2s; } .seq-chap__dots i:nth-child(2) { --a: 1.45s; } .seq-chap__dots i:nth-child(3) { --a: 2.9s; }
 @keyframes dotOn { to { background: var(--olive-light); } }
 
+
+/* =========== EXCAVACIONES · capas del terreno y medidor de profundidad =========== */
+.depth__soil { position: absolute; inset: 0; z-index: 2;
+  background: radial-gradient(rgba(0, 0, 0, .2) 1px, transparent 1.6px) 0 0 / 7px 7px,
+    linear-gradient(180deg, #6b5436 0 24%, #57442c 24% 49%, #43341f 49% 74%, #2e2416 74% 100%);
+  animation: digDown 2.4s cubic-bezier(.6, 0, .3, 1) .2s both; }
+.depth__soil::before { content: ""; position: absolute; left: 0; right: 0; top: -15px; height: 16px; background: radial-gradient(circle at 50% 100%, #6b5436 10px, transparent 10.5px) 0 0 / 26px 16px repeat-x; }
+@keyframes digDown { 0%, 12% { transform: none; } 25%, 37% { transform: translateY(25%); } 50%, 62% { transform: translateY(50%); } 75%, 87% { transform: translateY(75%); } 100% { transform: translateY(104%); visibility: hidden; } }
+.depth__topo { position: absolute; left: 0; top: 0; width: 100%; height: 40%; opacity: 0; animation: fxShow .8s ease 2.5s forwards, topoDrift 14s ease-in-out 3.3s infinite alternate; }
+.depth__topo path { fill: none; stroke: rgba(255, 255, 255, .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+@keyframes topoDrift { to { transform: translateX(-3%); } }
+.depth__level { position: absolute; left: 0; right: 0; top: 61%; border-top: 1px dashed rgba(191, 208, 138, .9); transform-origin: left; animation: levelIn .9s cubic-bezier(.3, .7, .2, 1) 2.5s both; }
+.depth__level span { position: absolute; left: 50%; bottom: 6px; padding: 2px 7px; background: rgba(10, 23, 48, .75); color: var(--olive-light); font: 600 .68rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+@keyframes levelIn { from { transform: scaleX(0); } }
+.depth-gauge { position: absolute; z-index: 1; right: max(1.5rem, calc((100% - var(--container)) / 2)); top: 50%; translate: 0 -50%; display: flex; gap: 1rem; align-items: flex-start;
+  padding: 1rem 1.1rem; border-radius: 12px; background: rgba(10, 23, 48, .74); border: 1px solid rgba(255, 255, 255, .14); color: #fff; animation: fxShow .4s ease .1s both; opacity: 0; }
+.depth-gauge__ruler { position: relative; width: 14px; height: 220px;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 11px) right / 7px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .9) 0 2px, transparent 2px 55px) right / 14px 100% no-repeat; }
+.depth-gauge__ruler b { position: absolute; left: -12px; top: -6px; border: 6px solid transparent; border-left-color: var(--olive-light); animation: gaugeDown 2.4s cubic-bezier(.6, 0, .3, 1) .2s both; }
+@keyframes gaugeDown { 0%, 12% { transform: none; } 25%, 37% { transform: translateY(55px); } 50%, 62% { transform: translateY(110px); } 75%, 87% { transform: translateY(165px); } 100% { transform: translateY(200px); } }
+.depth-gauge__read small { display: block; font: 600 .62rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; color: #aab6cf; }
+.depth-gauge__win { display: block; height: 2.6rem; overflow: hidden; font: 700 2.3rem/2.6rem var(--font-display); }
+.depth-gauge__vals { display: block; animation: valsDown 2.4s cubic-bezier(.6, 0, .3, 1) .2s both; }
+.depth-gauge__vals span { display: block; }
+@keyframes valsDown { 0%, 12% { transform: none; } 25%, 37% { transform: translateY(-2.6rem); } 50%, 62% { transform: translateY(-5.2rem); } 75%, 87% { transform: translateY(-7.8rem); } 100% { transform: translateY(-10.4rem); } }
+@media (max-width: 900px) { .depth-gauge { display: none; } }
+
+/* =========== TRANSPORTES · ruta en el mapa y entrada en la foto =========== */
+.route__map { position: absolute; inset: 0; background: #0b1a33; transform-origin: 86% 22%; animation: mapZoom .75s cubic-bezier(.6, 0, .4, 1) 2.25s forwards; }
+.route__map::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 60px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 60px); }
+.route__map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route__roads path { fill: none; stroke: rgba(170, 182, 207, .2); stroke-width: 7; stroke-linecap: round; }
+.route__path { fill: none; stroke: var(--olive-light); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: hudDraw 1.7s cubic-bezier(.45, 0, .3, 1) .45s forwards; }
+.route__pin circle { fill: #fff; stroke: var(--olive-light); stroke-width: 5; }
+.route__pin text { fill: #dfe6f2; font: 600 22px ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; }
+.route__pin--b circle { transform-box: fill-box; transform-origin: center; animation: pinPop .5s ease 2.05s both; }
+.route__truck { opacity: 0; animation: fxShow .01s linear .45s forwards; }
+.route__truck circle:first-child { fill: rgba(191, 208, 138, .35); }
+.route__truck circle:last-child { fill: #fff; }
+@keyframes mapZoom { to { transform: scale(3); opacity: 0; visibility: hidden; } }
+@keyframes pinPop { 50% { transform: scale(1.9); } }
+.route-chip { position: absolute; z-index: 1; right: max(1.25rem, calc((100% - var(--container)) / 2)); top: 5.75rem; display: flex; align-items: center; gap: .6rem; padding: .55rem .95rem;
+  border-radius: 999px; background: rgba(14, 26, 50, .88); border: 1px solid rgba(255, 255, 255, .14); color: #dfe6f2; font-size: .85rem; animation: hudCard .5s cubic-bezier(.2, .8, .2, 1) 2.9s both; }
+.route-chip b { color: var(--olive-light); font-weight: 600; }
+.route-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--olive-light); animation: chipPulse 1.6s ease-in-out 3.4s 4; }
+@keyframes chipPulse { 50% { opacity: .25; } }
+
+/* =========== RESIDUOS · separación por tipos y gráfico =========== */
+.sort__slats { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.sort__slats span { background: linear-gradient(rgba(10, 23, 48, .62), rgba(10, 23, 48, .62)), var(--c); animation: fxSort .8s cubic-bezier(.75, 0, .25, 1) var(--d) both; }
+.sort__slats span:nth-child(odd) { --to: -102%; }
+.sort__slats span:nth-child(even) { --to: 102%; }
+@keyframes fxSort { 0% { transform: none; } 30% { transform: translateY(calc(var(--to) * -.04)); } 100% { transform: translateY(var(--to)); visibility: hidden; } }
+.sort-chart { position: absolute; z-index: 1; right: max(1.25rem, calc((100% - var(--container)) / 2)); top: 5.75rem; width: 300px; padding: 1rem 1.1rem .9rem; border-radius: 12px; color: #fff;
+  transform-origin: 100% 0; animation: chartDock .8s cubic-bezier(.6, 0, .25, 1) 1.55s both; }
+.sort-chart::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(14, 26, 50, .9); border: 1px solid rgba(255, 255, 255, .14); opacity: 0; animation: fxShow .5s ease 1.8s forwards; }
+@keyframes chartDock { from { transform: translate(-8vw, 20vh) scale(1.35); } to { transform: none; } }
+.sort-chart p { margin: 0 0 .7rem; font: 600 .66rem/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: #aab6cf; }
+.sort-chart ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; align-items: end; }
+.sort-chart li { display: grid; gap: .4rem; justify-items: center; }
+.sort-chart i { display: block; width: 100%; height: 90px; border-radius: 4px 4px 0 0; background: var(--c); transform-origin: bottom; transform: scaleY(var(--h)); animation: barGrow .7s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+@keyframes barGrow { from { transform: scaleY(0); } }
+.sort-chart span { font-size: .68rem; color: #dfe6f2; }
+@media (max-width: 1180px) { .sort-chart { display: none; } }
+
+/* =========== VACIADOS · panel de seguimiento: detectar y retirar =========== */
+.hud__veil { position: absolute; inset: 0; background: #0a1730; animation: fxHide .9s ease .15s both; }
+.hud__scan { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0 97%, rgba(191, 208, 138, .7) 99.6%, transparent); animation: hudScan 1.1s cubic-bezier(.5, 0, .3, 1) .1s both; }
+@keyframes fxHide { to { opacity: 0; visibility: hidden; } }
+@keyframes hudScan { 0% { transform: translateY(-100%); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; visibility: hidden; } }
 /* Recuadros de detección */
 .hud__box { position: absolute; border: 1px solid rgba(255, 255, 255, .28);
   --c: rgba(255, 255, 255, .95);
@@ -713,16 +787,13 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 .hud__tag i::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .45em; border-radius: 50%; background: currentColor; vertical-align: 1px; }
 @keyframes hudType { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-/* El marco de recuadros va por encima de la secuencia */
-.hud__frame { z-index: 1; }
-
 /* Línea que une los recuadros */
 .hud__link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.hud__link polyline { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: hudDraw .8s ease 3.9s forwards; }
+.hud__link polyline { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: hudDraw .8s ease 1.5s forwards; }
 @keyframes hudDraw { to { stroke-dashoffset: 0; } }
 
 /* Avisos que se apilan a la derecha (solo en pantallas anchas, donde no tapan el texto) */
-.hud-cards { position: absolute; z-index: 0; right: max(3.25rem, calc((100% - var(--container)) / 2)); top: 5.25rem; width: 300px; margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; pointer-events: none; }
+.hud-cards { position: absolute; z-index: 0; right: max(1.25rem, calc((100% - var(--container)) / 2)); top: 5.75rem; width: 300px; margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; pointer-events: none; }
 .hud-cards li { display: grid; grid-template-columns: 30px 1fr auto; gap: .7rem; align-items: center; padding: .7rem .85rem; border-radius: 10px;
   background: rgba(14, 26, 50, .88); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
   animation: hudCard .55s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
@@ -734,30 +805,49 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 @keyframes hudCard { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (max-width: 1180px) { .hud-cards { display: none; } }
 
-/* Entrada del texto */
+.hud__st { display: inline-grid; }
+.hud__st i { grid-area: 1 / 1; }
+.hud__st i:first-child { animation: fxOff .25s ease var(--k) forwards; }
+.hud__st i:last-child { opacity: 0; color: #a6e08a; animation: fxShow .25s ease var(--k) forwards; }
+.hud__box::after { content: ""; position: absolute; inset: -1px; border: 2px solid #8fd16a; background: rgba(143, 209, 106, .1); opacity: 0; animation: fxShow .3s ease var(--k) forwards; }
+
+/* =========== LIMPIEZAS · antes y después =========== */
+.clean__dirty { position: absolute; inset: 0; animation: cleanWipe 1.6s cubic-bezier(.55, 0, .35, 1) .5s both; }
+.clean__dirty img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(.9) saturate(.8) brightness(.42) contrast(1.05); transform: scale(1.06); animation: kenburns 14s ease-out forwards; }
+.clean__dirty::after { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(40, 28, 12, .6) 1.2px, transparent 1.8px) 0 0 / 7px 7px, radial-gradient(rgba(90, 70, 40, .35) 2px, transparent 3px) 3px 4px / 23px 19px,
+  radial-gradient(ellipse at 70% 30%, rgba(80, 60, 30, .35), transparent 55%), radial-gradient(ellipse at 35% 80%, rgba(60, 45, 25, .4), transparent 50%); }
+@keyframes cleanWipe { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); visibility: hidden; } }
+.clean__bar { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: #fff; box-shadow: 0 0 22px 4px rgba(255, 255, 255, .5); animation: cleanBar 1.6s cubic-bezier(.55, 0, .35, 1) .5s both; }
+@keyframes cleanBar { from { transform: none; opacity: 1; } 92% { opacity: 1; } to { transform: translateX(100cqw); opacity: 0; visibility: hidden; } }
+.clean__bar em { position: absolute; top: 24%; padding: 4px 9px; background: rgba(10, 23, 48, .78); color: #fff; white-space: nowrap; font: 600 .7rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; font-style: normal; letter-spacing: .2em; text-transform: uppercase; }
+.clean__bar em:first-child { right: 12px; color: var(--olive-light); }
+.clean__bar em:last-child { left: 12px; }
+.clean__spark { position: absolute; width: 18px; height: 18px; opacity: 0;
+  background: linear-gradient(45deg, transparent 45%, #fff 50%, transparent 55%), linear-gradient(-45deg, transparent 45%, #fff 50%, transparent 55%), radial-gradient(circle, #fff 0 2px, transparent 3px);
+  animation: twinkle .9s ease-in-out var(--d) 2; }
+@keyframes twinkle { 50% { opacity: .9; transform: scale(1.25) rotate(45deg); } }
+
+/* =========== Común: texto, pausa, móvil y accesibilidad =========== */
 .js .page-hero--fx .container > * { animation: fxText .7s var(--ease) both; animation-delay: calc(var(--fx-text, .5s) + var(--k, 0) * .07s); }
 .page-hero--fx .container > :nth-child(2) { --k: 1; }
 .page-hero--fx .container > :nth-child(3) { --k: 2; }
 .page-hero--fx .container > :nth-child(4) { --k: 3; }
 .page-hero--fx .container > :nth-child(5) { --k: 4; }
 @keyframes fxText { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-/* Pausa: el seguimiento se para si no se ve o si se pulsa «Pausar animación» */
-.is-offscreen .hfx__loop, .motion-paused .hfx__loop, .motion-paused .page-hero__bg, .motion-paused .hud__frame { animation-play-state: paused !important; }
+.is-offscreen .hfx__loop, .motion-paused .hfx__loop, .motion-paused .page-hero__bg, .motion-paused .fx-frame, .motion-paused .clean__dirty img { animation-play-state: paused !important; }
 .page-hero .motion-btn { right: 1.25rem; top: 1.25rem; bottom: auto; background: rgba(10, 23, 48, .55); border-color: rgba(255,255,255,.3); color: #e3e8f2; }
 .page-hero .motion-btn:hover { color: #fff; border-color: #fff; }
-
 @media (max-width: 760px) {
   .hud__box:nth-of-type(n+3) { display: none; }
   .hud__box { --c: rgba(255, 255, 255, .8); }
-  .hud__link { display: none; }
-  .hud__tag { display: none; }
-  .seq-chap { display: none; }
+  .hud__link, .hud__tag, .seq-chap, .route-chip { display: none; }
+  .route__map svg { inset: auto; top: 32%; left: -72vw; width: 175vw; height: auto; aspect-ratio: 16 / 9; }
+  .route__map { transform-origin: 80% 35%; }
   .page-hero--fx { --fx-text: .35s; }
   .page-hero .motion-btn { top: .75rem; right: .75rem; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hfx, .hud-cards, .seq-chap { display: none; }
+  .hfx, .hud-cards, .seq-chap, .depth-gauge, .route-chip, .sort-chart { display: none; }
   .js .page-hero--fx .container > * { animation: none; }
 }
 html[data-theme="dark"] .media-stack__float { border-color: var(--surface); }
