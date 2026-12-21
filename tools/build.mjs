@@ -726,38 +726,23 @@ ${ctaBlock()}`;
 // Valores pseudoaleatorios con semilla: el HTML generado es siempre el mismo.
 const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const fmt = (n) => +n.toFixed(2);
-// Animación de entrada de cada servicio, al estilo de un panel de seguimiento:
-// recuadros de detección sobre lo que sale en la foto y avisos que se apilan.
-// Posiciones en % de la foto original (x, y, ancho, alto, etiqueta, estado).
-const HUD = {
-  'derribos-demoliciones': {
-    boxes: [[35, 36, 31, 27, 'Excavadora', 'Demolición'], [50, 63, 28, 22, 'Escombro', 'Separación en obra'], [81, 55, 18, 22, 'Cascote', 'Reciclable']],
-    cards: [['Demolición por fases', 'Zona de trabajo señalizada', '08:00'], ['Escombro separado en obra', 'Hormigón · ladrillo · madera', '10:30'], ['Retirada a gestor autorizado', 'Camión bañera en camino', '12:15']] },
-  'excavaciones': {
-    boxes: [[36, 39, 41, 25, 'Excavadora', 'Movimiento de tierras'], [70, 57, 29, 11, 'Tierras', 'Acopio para carga'], [30, 70, 45, 20, 'Explanada', 'Nivelación']],
-    cards: [['Replanteo terminado', 'Cotas y niveles marcados', '07:45'], ['Excavación en marcha', 'Vaciado · zanjas · cimentación', '09:20'], ['Tierras a destino autorizado', 'Carga directa a camión', '11:05']] },
-  'transportes': {
-    boxes: [[15, 20, 18, 34, 'Excavadora', 'Cargando'], [30, 49, 40, 27, 'Semirremolque bañera', 'Carga en curso'], [76, 44, 21, 38, 'Cabeza tractora', 'Lista para salir']],
-    cards: [['Carga en obra', 'Semirremolque bañera', '08:10'], ['En ruta', 'Obra → planta de áridos', '08:35'], ['Descarga completada', 'Entrega confirmada', '09:50']] },
-  'gestion-residuos': {
-    boxes: [[8, 40, 44, 40, 'Camión', 'Recogida en nave'], [71, 53, 29, 25, 'Sacas', 'Residuo clasificado'], [52, 56, 18, 14, 'Balas', 'Material compactado']],
-    cards: [['Residuos clasificados', 'Separados por tipo de material', '09:00'], ['Traslado a planta autorizada', 'Camión en ruta', '10:40'], ['Documentación de gestión', 'Trazabilidad del residuo', '12:30']] },
-  'vaciados': {
-    boxes: [[46, 45, 36, 16, 'Mobiliario y enseres', 'Para retirar'], [61, 62, 22, 12, 'Cartón', 'Reciclaje'], [2, 37, 27, 31, 'Expositores', 'Desmontaje']],
-    cards: [['Inventario de enseres', 'Muebles · cartón · metal', '08:30'], ['Carga y retirada', 'Separados para reciclar', '10:15'], ['Local vacío', 'Listo para entregar', '13:00']] },
-  'limpiezas': {
-    boxes: [[16, 15, 23, 52, 'Puertas', 'Sin enseres'], [35, 58, 45, 32, 'Suelo', 'Limpio'], [76, 37, 15, 21, 'Paredes', 'Revisadas']],
-    cards: [['Retirada de restos', 'Sin enseres ni suciedad', '09:00'], ['Suelos y paredes limpios', 'Barrido y fregado', '11:30'], ['Espacio listo', 'Para entrar a vivir o reformar', '13:15']] },
-};
+// Animaciones de entrada de los servicios (≤ 5 s). Cada página tiene un estilo propio,
+// pensado para lo que cuenta ese servicio:
+//  - Derribos: secuencia cinematográfica de tomas, con vista de escaneo y capítulos.
+//  - Excavaciones: se retiran las capas del terreno mientras un medidor marca la profundidad.
+//  - Transportes: mapa con la ruta de la base a la obra; el camión llega y la cámara entra en la foto.
+//  - Residuos: el material se separa por tipos y queda resumido en un gráfico de barras.
+//  - Vaciados: panel de seguimiento que detecta los enseres y los marca como retirados.
+//  - Limpiezas: una pasada de limpieza convierte el «antes» en el «después».
+const frameAr = (s) => fmt(IMG[s.hero].w / IMG[s.hero].h);
+const fxWrap = (kind, inner) => `<div class="hfx fx-${kind}" aria-hidden="true" data-pause-offscreen>
+    ${inner}
+  </div>`;
+
 // Secuencia de entrada (≤ 5 s): toma 1 → toma 2 en modo «escaneo» → foto principal.
 // mv: movimiento de cámara de cada toma; in: lado por el que entra la toma 2; out: lado por el que entra la foto final.
 const SEQ = {
   'derribos-demoliciones': { shots: ['demolicion-nave-industrial-06', 'derribo-entre-medianeras-carga-04'], mv: ['inl', 'up'], in: 'r', out: 'b', chap: ['La nave', 'El análisis', 'El derribo'] },
-  'excavaciones': { shots: ['explanada-movimiento-tierras-04', 'excavacion-cimentacion-parcela-06'], mv: ['out', 'panr'], in: 'b', out: 'l', chap: ['El terreno', 'Las cotas', 'La excavación'] },
-  'transportes': { shots: ['camion-iveco-carretera-08', 'descarga-basculante-04'], mv: ['panl', 'in'], in: 'l', out: 'r', chap: ['La ruta', 'La descarga', 'La carga'] },
-  'gestion-residuos': { shots: ['residuos-madera-palets-01', 'carga-pala-nave-industrial-09'], mv: ['down', 'tilt'], in: 't', out: 'r', chap: ['El material', 'La clasificación', 'La planta'] },
-  'vaciados': { shots: ['vaciado-local-contenedores-01', 'vaciado-local-comercial-03'], mv: ['panr', 'in'], in: 'l', out: 't', chap: ['El local', 'El inventario', 'El vaciado'] },
-  'limpiezas': { shots: ['vaciado-local-comercial-02', 'vivienda-vaciada-limpia-04'], mv: ['in', 'out'], in: 'r', out: 'l', chap: ['El antes', 'La revisión', 'El después'] },
 };
 const seqImg = (name, mid) => {
   const m = IMG[name]; if (!m) throw new Error('Imagen no encontrada: ' + name);
@@ -778,25 +763,65 @@ function heroChap(s) {
   const q = SEQ[s.slug];
   return `<div class="seq-chap" aria-hidden="true"><ol>${q.chap.map((t, i) => `<li>0${i + 1} — ${t}</li>`).join('')}</ol><span class="seq-chap__dots"><i></i><i></i><i></i></span></div>`;
 }
-function heroFx(s) {
-  const { boxes, cards } = HUD[s.slug];
-  const m = IMG[s.hero];
-  const ar = fmt(m.w / m.h);
+
+function fxSeq(s) { return fxWrap('seq', heroSeq(s)) + '\n  ' + heroChap(s); }
+
+function fxDepth(s) {
+  const vals = ['0,0', '-0,9', '-1,8', '-2,7', '-3,5'];
+  const topo = [0, 1, 2, 3, 4].map(i => `<path d="M-50 ${120 + i * 40} C 220 ${70 + i * 42}, 430 ${175 + i * 30}, 650 ${110 + i * 38} S 990 ${60 + i * 46}, 1260 ${130 + i * 36}"/>`).join('');
+  return fxWrap('depth', `<span class="depth__soil"></span>
+    <div class="fx-frame" style="--ar:${frameAr(s)}"><svg class="depth__topo hfx__loop" viewBox="0 0 1200 400" preserveAspectRatio="none">${topo}</svg><div class="depth__level"><span>Cota ±0,00</span></div></div>`) +
+    `\n  <div class="depth-gauge" aria-hidden="true"><div class="depth-gauge__ruler"><b></b></div><div class="depth-gauge__read"><small>Profundidad</small><span class="depth-gauge__win"><span class="depth-gauge__vals">${vals.map(v => `<span>${v}</span>`).join('')}</span></span><small>metros</small></div></div>`;
+}
+
+function fxRoute() {
+  const d = 'M860 640 C 950 540, 810 470, 990 400 S 1200 360, 1250 290 S 1330 230, 1380 200';
+  const roads = ['M-20 620 C 300 560, 600 700, 1620 520', 'M300 -20 C 420 300, 380 600, 520 920', 'M1000 -20 C 1050 300, 1300 500, 1620 640',
+    'M-20 300 C 400 260, 900 380, 1620 180', 'M640 920 C 760 700, 1100 760, 1620 860'].map(p => `<path d="${p}"/>`).join('');
+  return fxWrap('route', `<div class="route__map"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <g class="route__roads">${roads}</g>
+      <path class="route__path" d="${d}" pathLength="1"/>
+      <g class="route__pin"><circle cx="860" cy="640" r="9"/><text x="885" y="650">BASE · MOCEJÓN</text></g>
+      <g class="route__pin route__pin--b"><circle cx="1380" cy="200" r="11"/><text x="1290" y="165">OBRA</text></g>
+      <g class="route__truck"><circle r="16"/><circle r="6"/><animateMotion dur="1.7s" begin="0.45s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .3 1" path="${d}"/></g>
+    </svg></div>`) +
+    `\n  <div class="route-chip" aria-hidden="true"><span class="route-chip__dot"></span>Base → obra<b>Carga entregada</b></div>`;
+}
+
+const MATERIALS = [['Madera', '#b08a5a', .78], ['Metal', '#8da2b8', .46], ['Plástico', '#e0bd45', .9], ['Inertes', '#9c9486', .62], ['Papel', '#5f8fd0', .38]];
+function fxSort() {
+  return fxWrap('sort', `<div class="sort__slats">${MATERIALS.map(([, c], i) => `<span style="--c:${c};--d:${fmt(1.45 + i * .07)}s"></span>`).join('')}</div>`) +
+    `\n  <div class="sort-chart" aria-hidden="true"><p>Separación por material</p><ul>${MATERIALS.map(([n, c, h], i) => `<li style="--c:${c};--h:${h};--d:${fmt(.35 + i * .12)}s"><i></i><span>${n}</span></li>`).join('')}</ul></div>`;
+}
+
+// Posiciones en % de la foto original (x, y, ancho, alto, etiqueta, estado).
+const HUD = {
+  boxes: [[46, 45, 36, 16, 'Mobiliario y enseres', 'Para retirar'], [61, 62, 22, 12, 'Cartón', 'Para reciclar'], [2, 37, 27, 31, 'Expositores', 'Para desmontar']],
+  cards: [['Inventario de enseres', 'Muebles · cartón · metal', '08:30'], ['Carga y retirada', 'Separados para reciclar', '10:15'], ['Local vacío', 'Listo para entregar', '13:00']],
+};
+function fxHud(s) {
+  const { boxes, cards } = HUD;
   const pts = boxes.map(([x, y, w, h]) => `${fmt(x + w / 2)},${fmt(y + h / 2)}`).join(' ');
   const box = ([x, y, w, h, label, state], i) =>
-    `<div class="hud__box hfx__loop" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${fmt(3.3 + i * .2)}s;--t:${7 + i * 1.7}s"><span class="hud__tag${y < 10 ? ' hud__tag--in' : ''}"><b>${label}</b><i>${state}</i></span></div>`;
-  const fx = `<div class="hfx hud" aria-hidden="true" data-pause-offscreen>
-    ${heroSeq(s)}
-    <div class="hud__frame" style="--ar:${ar}">
+    `<div class="hud__box hfx__loop" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${fmt(.9 + i * .25)}s;--k:${fmt(2.2 + i * .3)}s;--t:${7 + i * 1.7}s"><span class="hud__tag${y < 10 ? ' hud__tag--in' : ''}"><b>${label}</b><span class="hud__st"><i>${state}</i><i>Retirado</i></span></span></div>`;
+  const check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
+  return fxWrap('hud', `<div class="fx-frame" style="--ar:${frameAr(s)}">
       <svg class="hud__link" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" pathLength="1"/></svg>
       ${boxes.map(box).join('\n      ')}
     </div>
-  </div>`;
-  const check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
-  const list = `<ol class="hud-cards" aria-hidden="true">${cards.map(([t, sub, time], i) =>
-    `<li style="--d:${fmt(3.5 + i * .35)}s"><span class="hud-cards__ico">${check}</span><span><b>${t}</b><small>${sub}</small></span><time>${time}</time></li>`).join('')}</ol>`;
-  return fx + '\n  ' + list + '\n  ' + heroChap(s);
+    <span class="hud__veil"></span><span class="hud__scan"></span>`) +
+    `\n  <ol class="hud-cards" aria-hidden="true">${cards.map(([t, sub, time], i) =>
+      `<li style="--d:${fmt(1.7 + i * .45)}s"><span class="hud-cards__ico">${check}</span><span><b>${t}</b><small>${sub}</small></span><time>${time}</time></li>`).join('')}</ol>`;
 }
+
+function fxClean(s) {
+  const sparks = [[62, 30], [74, 55], [86, 24], [55, 70], [92, 62]].map(([x, y], i) => `<span class="clean__spark" style="left:${x}%;top:${y}%;--d:${fmt(2.2 + i * .18)}s"></span>`).join('');
+  return fxWrap('clean', `<div class="clean__dirty">${img(s.hero, { alt: '', sizes: '(max-width:760px) 380px, 100vw' })}</div>
+    <span class="clean__bar"><em>Después</em><em>Antes</em></span>${sparks}`);
+}
+
+const HERO_FX = { 'derribos-demoliciones': fxSeq, 'excavaciones': fxDepth, 'transportes': fxRoute, 'gestion-residuos': fxSort, 'vaciados': fxHud, 'limpiezas': fxClean };
+const heroFx = (s) => HERO_FX[s.slug](s);
 
 // Galería ordenada en mosaico: la primera foto es la destacada (2×2) y el resto se reparten
 // para que las filas queden siempre completas (4 columnas en escritorio, 2 en móvil).
