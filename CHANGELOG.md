@@ -4,6 +4,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-21
+
+### Añadido
+- Secuencia de entrada en cada servicio, de menos de 5 segundos: dos tomas del propio trabajo desde distintos ángulos (la segunda en modo «escaneo») y la foto principal con el panel de seguimiento. Lleva un contador de capítulos 01 — 02 — 03.
+
 ## [0.4.0] - 2026-12-21
 
 ### Cambiado
