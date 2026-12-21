@@ -4,6 +4,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.6.1] - 2026-12-21
+
+### Corregido
+- La animación inicial de la portada vuelve a salir al entrar o recargar la página; antes solo salía una vez por sesión. Se omite al volver a la portada desde otra página del sitio.
+
 ## [0.6.0] - 2026-12-21
 
 ### Cambiado
