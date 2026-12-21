@@ -4,6 +4,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.6.2] - 2026-12-21
+
+### Añadido
+- Licencia privativa (todos los derechos reservados) a nombre de Transportes Albor 2026, S.L.U.
+
+### Corregido
+- Despliegue en GitHub Pages: el workflow publica `web/` a través de la rama `gh-pages` (main en la raíz y develop en `/develop/`) y comprueba antes que la web está generada y completa.
+
 ## [0.6.1] - 2026-12-21
 
 ### Corregido
