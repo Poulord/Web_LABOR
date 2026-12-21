@@ -568,7 +568,7 @@ const radar = () => `<div class="radar" aria-hidden="true" data-pause-offscreen>
     <circle cx="250" cy="250" r="240" fill="url(#rg)"/>
     ${[80, 150, 220].map(r => `<circle cx="250" cy="250" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 6"/>`).join('')}
     <g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="17" font-weight="600" letter-spacing="1.5" fill="currentColor" fill-opacity=".75" text-anchor="middle">
-      <text x="250" y="160">MADRID</text><text x="120" y="275">TALAVERA</text><text x="365" y="300">CASTILLA-LA MANCHA</text><text x="250" y="45">RESTO DE ESPAÑA, SEGÚN OBRA</text>
+      <text x="250" y="160">MADRID</text><text x="120" y="275">TALAVERA</text><text x="345" y="372">CASTILLA-LA MANCHA</text><text x="250" y="45">RESTO DE ESPAÑA, SEGÚN OBRA</text>
     </g>
     <circle cx="250" cy="250" r="14" fill="#7e9a34"/><circle cx="250" cy="250" r="6" fill="#fff"/>
     <text x="250" y="292" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="24" font-weight="700" letter-spacing="2" fill="currentColor">TOLEDO</text>
