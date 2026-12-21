@@ -61,6 +61,8 @@ const P = {
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   crane: '<path d="M7 21V3h2l11 4H9M4 21h8M17 7v5"/><rect x="15" y="12" width="4" height="3" rx=".5"/>',
   terrain: '<path d="M2 19h20M3 15l5-6 4 4 3-3 6 5"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
 };
 const icon = (n, cls = '') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -401,7 +403,7 @@ function layout({ file, title, desc, body, intro = '', bodyClass = '' }) {
 <html lang="es" class="no-js">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.className = 'js';</script>
+<script>document.documentElement.className = 'js';try{if(localStorage.getItem('albor-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${desc}">
@@ -441,7 +443,8 @@ ${intro}
 </div>
 <header class="header">
   <div class="container">
-    <a class="brand" href="index.html" aria-label="ALBOR 2026, inicio"><img src="assets/logo/logo-albor-transparente.webp" width="577" height="463" alt="ALBOR 2026 · Transportes, servicios, soluciones"></a>
+    <a class="brand" href="index.html" aria-label="ALBOR 2026, inicio"><img class="brand__light" src="assets/logo/logo-albor-transparente.webp" width="577" height="463" alt="ALBOR 2026 · Transportes, servicios, soluciones"><img class="brand__dark" src="assets/logo/logo-albor-blanco.webp" width="577" height="463" alt="" loading="lazy"></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Activar modo oscuro">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
     <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">${icon('menu')}</button>
     <nav class="nav" id="nav" aria-label="Principal">
       ${NAV.map(([h, l, star]) => `<a href="${h}"${current(h)}${star ? ' class="nav__star"' : ''}>${l}</a>`).join('\n      ')}
@@ -944,6 +947,7 @@ const cookies = () => legal('cookies.html', 'Política de cookies', `
 <table>
 <tr><th>Nombre</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr>
 <tr><td>albor-consent-v1</td><td>Almacenamiento local (técnico)</td><td>Recordar tu elección sobre cookies</td><td>Hasta que lo borres</td></tr>
+<tr><td>albor-theme</td><td>Almacenamiento local (preferencia)</td><td>Recordar si has activado el modo oscuro</td><td>Hasta que lo borres</td></tr>
 <tr><td>albor-intro</td><td>Almacenamiento de sesión (técnico)</td><td>No repetir la animación inicial en la misma visita</td><td>Hasta cerrar el navegador</td></tr>
 </table>
 <p>No usamos cookies de analítica ni de publicidad. Las tipografías se cargan desde Google Fonts ${pend('alojarlas en el propio servidor antes de publicar, para no enviar la IP a Google')}.</p>

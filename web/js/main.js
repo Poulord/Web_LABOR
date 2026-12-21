@@ -68,6 +68,21 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); toggle.focus(); } });
   }
 
+  /* ---------- Modo oscuro opcional (el claro es el principal) ---------- */
+  const themeBtns = $$('[data-theme-toggle]');
+  const themeMeta = $('meta[name="theme-color"]');
+  const syncTheme = () => {
+    const dark = root.dataset.theme === 'dark';
+    themeBtns.forEach(b => { b.setAttribute('aria-pressed', dark); b.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro'); });
+    if (themeMeta) themeMeta.content = dark ? '#0e1a30' : '#002050';
+  };
+  themeBtns.forEach(b => b.addEventListener('click', () => {
+    if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
+    try { root.dataset.theme ? localStorage.setItem('albor-theme', 'dark') : localStorage.removeItem('albor-theme'); } catch (e) {}
+    syncTheme();
+  }));
+  syncTheme();
+
   /* ---------- Aparición al hacer scroll ---------- */
   const hasIO = 'IntersectionObserver' in window;
   if (hasIO) {

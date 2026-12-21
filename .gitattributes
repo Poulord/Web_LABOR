@@ -1,0 +1,7 @@
+# Saltos de línea LF en todo el repositorio (evita diferencias entre Windows y el despliegue)
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.mp4 binary
