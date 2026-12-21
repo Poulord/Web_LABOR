@@ -73,13 +73,20 @@
   const themeMeta = $('meta[name="theme-color"]');
   const syncTheme = () => {
     const dark = root.dataset.theme === 'dark';
-    themeBtns.forEach(b => { b.setAttribute('aria-pressed', dark); b.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro'); });
+    themeBtns.forEach(b => b.setAttribute('aria-pressed', dark));
+    const logo = document.getElementById('brand-logo');
+    if (logo) { logo.dataset.light = logo.dataset.light || logo.getAttribute('src'); const want = dark ? logo.dataset.dark : logo.dataset.light; if (logo.getAttribute('src') !== want) logo.src = want; }
     if (themeMeta) themeMeta.content = dark ? '#0e1a30' : '#002050';
   };
   themeBtns.forEach(b => b.addEventListener('click', () => {
     if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
     try { root.dataset.theme ? localStorage.setItem('albor-theme', 'dark') : localStorage.removeItem('albor-theme'); } catch (e) {}
     syncTheme();
+  addEventListener('storage', e => {
+    if (e.key !== 'albor-theme') return;
+    if (e.newValue === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    syncTheme();
+  });
   }));
   syncTheme();
 
