@@ -726,42 +726,47 @@ ${ctaBlock()}`;
 // Valores pseudoaleatorios con semilla: el HTML generado es siempre el mismo.
 const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const fmt = (n) => +n.toFixed(2);
-function heroFx(slug) {
-  const rnd = seeded(slug.length * 7919);
-  let inner = '';
-  if (slug === 'derribos-demoliciones') {
-    // Muro de 8×5 bloques que cae desde el punto de impacto (arriba a la derecha, donde está la máquina)
-    const blocks = [];
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
-      const dist = Math.hypot(c - 6, r - 1);
-      blocks.push(`<span class="hfx__block" style="--d:${fmt(.3 + dist * .06 + rnd() * .08)}s;--x:${Math.round((c - 4) * 6 + (rnd() - .5) * 60)}px;--r:${Math.round((rnd() - .5) * 70)}deg"></span>`);
-    }
-    const motes = Array.from({ length: 8 }, (_, i) => `<span class="hfx__mote hfx__loop" style="left:${Math.round(8 + rnd() * 84)}%;bottom:${Math.round(rnd() * 30)}%;animation-delay:${fmt(1.6 + i * 1.3)}s"></span>`).join('');
-    inner = `<div class="hfx__wall hfx__cover">${blocks.join('')}</div>
-    <svg class="hfx__crack hfx__cover" viewBox="0 0 1000 500" preserveAspectRatio="none"><path d="M780 120 L740 180 L760 230 L700 300 L720 350 L660 430 M760 230 L840 270 L830 330 M700 300 L620 290"/></svg>
-    <span class="hfx__dust"></span>${motes}`;
-  } else if (slug === 'excavaciones') {
-    const tones = [['#4a3a26', '#3d2f1f'], ['#3b2e1e', '#302518'], ['#2e2418', '#251d14'], ['#1f1a14', '#16130f']];
-    inner = tones.map(([c1, c2], i) => `<span class="hfx__layer hfx__cover" style="--i:${i};--c1:${c1};--c2:${c2};--d:${fmt(.15 + i * .17)}s"></span>`).join('') +
-      `<div class="hfx__topo"><svg class="hfx__loop" viewBox="0 0 400 400">${[40, 75, 110, 145, 180].map((r, i) => `<ellipse cx="${200 + i * 4}" cy="${200 - i * 3}" rx="${r}" ry="${fmt(r * .72)}"/>`).join('')}</svg></div>`;
-  } else if (slug === 'transportes') {
-    const streaks = Array.from({ length: 6 }, (_, i) => `<span class="hfx__streak" style="top:${Math.round(18 + rnd() * 64)}%;--d:${fmt(.1 + i * .1)}s"></span>`).join('');
-    inner = `<span class="hfx__shutter hfx__cover"></span>${streaks}<span class="hfx__lane hfx__loop"></span>`;
-  } else if (slug === 'gestion-residuos') {
-    const colors = ['#0a1730', '#11264a', '#1e3317', '#0d1d3e', '#2a3a1a', '#0a1730'];
-    inner = `<div class="hfx__slats hfx__cover">${colors.map((c, i) => `<span class="hfx__slat" style="--c:${c};--d:${fmt(.15 + i * .08)}s"></span>`).join('')}</div>
-    <div class="hfx__cycle"><svg class="hfx__loop" viewBox="0 0 200 200"><path d="M100 30 A70 70 0 0 1 160 65 M150 48 L160 65 L141 70"/><path d="M160 135 A70 70 0 0 1 100 170 M118 160 L100 170 L108 151"/><path d="M40 135 A70 70 0 0 1 40 65 M30 82 L40 65 L52 82"/></svg></div>`;
-  } else if (slug === 'vaciados') {
-    const boxes = [];
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) boxes.push(`<span class="hfx__box" style="--d:${fmt(.15 + (6 - c) * .1 + r * .04 + rnd() * .05)}s"></span>`);
-    inner = `<div class="hfx__boxes hfx__cover">${boxes.join('')}</div><span class="hfx__beam hfx__loop"></span>`;
-  } else if (slug === 'limpiezas') {
-    const sparks = Array.from({ length: 7 }, (_, i) => `<span class="hfx__spark hfx__loop" style="left:${Math.round(40 + rnd() * 55)}%;top:${Math.round(10 + rnd() * 75)}%;animation-delay:${fmt(1.6 + i * .45)}s"></span>`).join('');
-    inner = `<span class="hfx__dirt hfx__cover"></span><span class="hfx__sweep"></span>${sparks}`;
-  }
-  return `<div class="hfx hfx--${slug}" aria-hidden="true" data-pause-offscreen>
-    ${inner}
+// Animación de entrada de cada servicio, al estilo de un panel de seguimiento:
+// recuadros de detección sobre lo que sale en la foto y avisos que se apilan.
+// Posiciones en % de la foto original (x, y, ancho, alto, etiqueta, estado).
+const HUD = {
+  'derribos-demoliciones': {
+    boxes: [[35, 36, 31, 27, 'Excavadora', 'Demolición'], [50, 63, 28, 22, 'Escombro', 'Separación en obra'], [81, 55, 18, 22, 'Cascote', 'Reciclable']],
+    cards: [['Demolición por fases', 'Zona de trabajo señalizada', '08:00'], ['Escombro separado en obra', 'Hormigón · ladrillo · madera', '10:30'], ['Retirada a gestor autorizado', 'Camión bañera en camino', '12:15']] },
+  'excavaciones': {
+    boxes: [[36, 39, 41, 25, 'Excavadora', 'Movimiento de tierras'], [70, 57, 29, 11, 'Tierras', 'Acopio para carga'], [30, 70, 45, 20, 'Explanada', 'Nivelación']],
+    cards: [['Replanteo terminado', 'Cotas y niveles marcados', '07:45'], ['Excavación en marcha', 'Vaciado · zanjas · cimentación', '09:20'], ['Tierras a destino autorizado', 'Carga directa a camión', '11:05']] },
+  'transportes': {
+    boxes: [[15, 20, 18, 34, 'Excavadora', 'Cargando'], [30, 49, 40, 27, 'Semirremolque bañera', 'Carga en curso'], [76, 44, 21, 38, 'Cabeza tractora', 'Lista para salir']],
+    cards: [['Carga en obra', 'Semirremolque bañera', '08:10'], ['En ruta', 'Obra → planta de áridos', '08:35'], ['Descarga completada', 'Entrega confirmada', '09:50']] },
+  'gestion-residuos': {
+    boxes: [[8, 40, 44, 40, 'Camión', 'Recogida en nave'], [71, 53, 29, 25, 'Sacas', 'Residuo clasificado'], [52, 56, 18, 14, 'Balas', 'Material compactado']],
+    cards: [['Residuos clasificados', 'Separados por tipo de material', '09:00'], ['Traslado a planta autorizada', 'Camión en ruta', '10:40'], ['Documentación de gestión', 'Trazabilidad del residuo', '12:30']] },
+  'vaciados': {
+    boxes: [[46, 45, 36, 16, 'Mobiliario y enseres', 'Para retirar'], [61, 62, 22, 12, 'Cartón', 'Reciclaje'], [2, 37, 27, 31, 'Expositores', 'Desmontaje']],
+    cards: [['Inventario de enseres', 'Muebles · cartón · metal', '08:30'], ['Carga y retirada', 'Separados para reciclar', '10:15'], ['Local vacío', 'Listo para entregar', '13:00']] },
+  'limpiezas': {
+    boxes: [[16, 15, 23, 52, 'Puertas', 'Sin enseres'], [35, 58, 45, 32, 'Suelo', 'Limpio'], [76, 37, 15, 21, 'Paredes', 'Revisadas']],
+    cards: [['Retirada de restos', 'Sin enseres ni suciedad', '09:00'], ['Suelos y paredes limpios', 'Barrido y fregado', '11:30'], ['Espacio listo', 'Para entrar a vivir o reformar', '13:15']] },
+};
+function heroFx(s) {
+  const { boxes, cards } = HUD[s.slug];
+  const m = IMG[s.hero];
+  const ar = fmt(m.w / m.h);
+  const pts = boxes.map(([x, y, w, h]) => `${fmt(x + w / 2)},${fmt(y + h / 2)}`).join(' ');
+  const box = ([x, y, w, h, label, state], i) =>
+    `<div class="hud__box hfx__loop" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${fmt(.9 + i * .25)}s;--t:${7 + i * 1.7}s"><span class="hud__tag${y < 10 ? ' hud__tag--in' : ''}"><b>${label}</b><i>${state}</i></span></div>`;
+  const fx = `<div class="hfx hud" aria-hidden="true" data-pause-offscreen>
+    <div class="hud__frame" style="--ar:${ar}">
+      <svg class="hud__link" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" pathLength="1"/></svg>
+      ${boxes.map(box).join('\n      ')}
+    </div>
+    <span class="hud__veil"></span><span class="hud__scan"></span>
   </div>`;
+  const check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
+  const list = `<ol class="hud-cards" aria-hidden="true">${cards.map(([t, sub, time], i) =>
+    `<li style="--d:${fmt(1.9 + i * .45)}s"><span class="hud-cards__ico">${check}</span><span><b>${t}</b><small>${sub}</small></span><time>${time}</time></li>`).join('')}</ol>`;
+  return fx + '\n  ' + list;
 }
 
 // Galería ordenada en mosaico: la primera foto es la destacada (2×2) y el resto se reparten
@@ -794,7 +799,7 @@ function servicePage(s) {
   const body = `
 <section class="page-hero page-hero--fx page-hero--${s.slug}">
   ${img(s.hero, { cls: 'page-hero__bg', eager: true, alt: '', sizes: '(max-width:760px) 380px, 100vw' })}
-  ${heroFx(s.slug)}
+  ${heroFx(s)}
   <button class="motion-btn" type="button" data-motion-toggle aria-pressed="false">${icon('pause')}<span>Pausar animación</span></button>
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Inicio</a> / ${s.title}</div>
