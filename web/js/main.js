@@ -104,25 +104,18 @@
     vids.forEach(v => vio.observe(v));
   }
 
-  /* ---------- Galería con filtros + visor (solo en trabajos.html) ---------- */
+  /* ---------- Visor de fotos (galerías de las páginas de servicio) ---------- */
   const lb = $('#lightbox');
-  const gallery = $('.gallery--filter');
-  if (gallery && lb) {
-    const items = $$('.gallery__item', gallery);
-    $$('.filter').forEach(btn => btn.addEventListener('click', () => {
-      $$('.filter').forEach(b => b.setAttribute('aria-pressed', b === btn));
-      const f = btn.dataset.filter;
-      items.forEach(it => { it.hidden = f !== 'all' && it.dataset.cat !== f; });
-    }));
+  const items = $$('[data-full]');
+  if (lb && items.length) {
     const lbImg = $('img', lb), lbCap = $('.lightbox__cap', lb);
     let idx = 0, last = null;
-    const visibleItems = () => items.filter(i => !i.hidden);
     const show = i => {
-      const list = visibleItems(); idx = (i + list.length) % list.length;
+      const list = items; idx = (i + list.length) % list.length;
       const it = list[idx], im = $('img', it);
       lbImg.src = it.dataset.full; lbImg.alt = im.alt; lbCap.textContent = im.alt;
     };
-    const open = it => { last = it; lb.hidden = false; setInert(true); root.style.overflow = 'hidden'; show(visibleItems().indexOf(it)); $('.lightbox__close', lb).focus(); };
+    const open = it => { last = it; lb.hidden = false; setInert(true); root.style.overflow = 'hidden'; show(items.indexOf(it)); $('.lightbox__close', lb).focus(); };
     const close = () => { lb.hidden = true; lbImg.removeAttribute('src'); setInert(false); root.style.overflow = ''; last && last.focus(); };
     items.forEach(it => it.addEventListener('click', () => open(it)));
     $('.lightbox__close', lb).addEventListener('click', close);

@@ -55,6 +55,12 @@ const P = {
   box: '<path d="M3 8 12 3l9 5v8l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
   leaf: '<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z"/><path d="M5 19 13 11"/>',
   pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  building: '<path d="M4 21V4l8-2v19M12 8h8v13M7 7h2M7 11h2M7 15h2M15 12h2M15 16h2M2 21h20"/>',
+  home: '<path d="M3 11 12 4l9 7v10H3z"/><path d="M9 21v-6h6v6"/>',
+  factory: '<path d="M3 21V10l6 4v-4l6 4V5h5v16z"/><path d="M7 18h2M12 18h2M17 18h1"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  crane: '<path d="M7 21V3h2l11 4H9M4 21h8M17 7v5"/><rect x="15" y="12" width="4" height="3" rx=".5"/>',
+  terrain: '<path d="M2 19h20M3 15l5-6 4 4 3-3 6 5"/>',
   lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
 };
 const icon = (n, cls = '') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -185,10 +191,209 @@ const SERVICES = [
   },
 ];
 
+/* Contenido ampliado de cada página de servicio.
+   - about: título y párrafos de "Qué hacemos"; aboutImg: foto que los acompaña.
+   - forWho: casos habituales. features: [icono, título, descripción].
+   - process: pasos propios del servicio. faq: [pregunta, respuesta].
+   - photos: galería ordenada; la primera es la destacada.
+   Reglas: sin cifras, años ni certificaciones inventadas (CONTRIBUTING.md, apartado 6). */
+const COVER_FAQ = ['¿Trabajáis fuera de Toledo?', 'Sí. Con base en Toledo, trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso.'];
+const CONTENT = {
+  'derribos-demoliciones': {
+    aboutTitle: 'Derribos planificados, de principio a fin',
+    about: [
+      'Un derribo bien hecho empieza antes de que entre la máquina. Estudiamos el inmueble, las medianeras, los accesos y el entorno para decidir el método más adecuado: demolición mecánica con excavadora, cizalla o martillo, desmontaje selectivo o una combinación de ambos.',
+      'Durante la obra protegemos las construcciones colindantes y la vía pública, controlamos el polvo y separamos los materiales a medida que salen. Al terminar, llevamos el escombro a planta autorizada y te entregamos el solar limpio, listo para construir, vender o vallar.',
+    ],
+    aboutImg: 'derribo-vivienda-casco-urbano-03',
+    forWho: ['Particulares y herencias', 'Comunidades de propietarios', 'Promotoras y constructoras', 'Empresas e industria', 'Administraciones'],
+    features: [
+      ['building', 'Viviendas y edificios', 'Derribo total o parcial de casas, edificios y construcciones antiguas o en mal estado.'],
+      ['home', 'Entre medianeras', 'Demolición en casco urbano, protegiendo las viviendas colindantes y la vía pública.'],
+      ['factory', 'Naves industriales', 'Desmontaje de cubiertas, estructuras metálicas y cerramientos de naves y almacenes.'],
+      ['layers', 'Derribo selectivo', 'Separación de madera, metal, escombro limpio y otros materiales para gestionarlos correctamente.'],
+      ['truck', 'Carga y transporte', 'Retirada del escombro con camiones bañera y basculante, sin intermediarios.'],
+      ['check', 'Solar limpio', 'Entrega de la parcela despejada y lista para la siguiente fase del proyecto.'],
+    ],
+    process: [
+      ['Visita y valoración', 'Estudiamos el inmueble, los accesos, las medianeras y el entorno.'],
+      ['Presupuesto y plan', 'Te enviamos por escrito el método de derribo, los plazos previstos y la gestión de residuos.'],
+      ['Preparación', 'Comprobamos que los suministros estén dados de baja, protegemos los colindantes y señalizamos la zona.'],
+      ['Derribo controlado', 'Demolición por fases, con maquinaria específica y control del polvo.'],
+      ['Retirada y entrega', 'Llevamos el escombro a planta autorizada y dejamos el solar limpio.'],
+    ],
+    faq: [
+      ['¿Necesito licencia para derribar?', 'Por lo general, sí: el derribo requiere licencia o comunicación previa al ayuntamiento y, según el caso, un proyecto técnico. Cada municipio tiene sus requisitos; te orientamos sobre lo que suele pedirse y nos coordinamos con tu técnico o arquitecto.'],
+      ['¿Qué pasa con las viviendas colindantes?', 'En los derribos entre medianeras trabajamos por fases y de forma controlada para no dañar las construcciones vecinas, y protegemos la vía pública mientras dura la obra.'],
+      ['¿Os encargáis de los escombros?', 'Sí. Cargamos y transportamos los residuos a planta o vertedero autorizado. Puedes ver el detalle en <a href="gestion-residuos.html">Gestión de residuos</a>.'],
+      ['¿Cuánto cuesta un derribo?', 'Depende del tamaño, el tipo de estructura, los accesos y el volumen de residuos. Envíanos fotos y la ubicación por WhatsApp y te damos una valoración sin compromiso.'],
+      COVER_FAQ,
+    ],
+    photos: ['demolicion-nave-industrial-06', 'derribo-entre-medianeras-carga-04', 'derribo-vivienda-escombros-02', 'derribo-vivienda-excavadora-01', 'solar-tras-derribo-05'],
+  },
+  excavaciones: {
+    aboutTitle: 'El terreno, preparado para tu proyecto',
+    about: [
+      'Excavamos sótanos y cimentaciones, vaciamos solares, abrimos zanjas y explanamos parcelas. Elegimos la maquinaria según el acceso, el espacio de maniobra y el tipo de suelo.',
+      'Coordinamos la excavación con el transporte: mientras la máquina trabaja, los camiones retiran las tierras sobrantes. Así la obra avanza sin esperas y sin acumular material en la parcela.',
+    ],
+    aboutImg: 'excavacion-cimentacion-parcela-06',
+    forWho: ['Obra nueva y ampliaciones', 'Promotoras y constructoras', 'Parcelas y fincas', 'Naves y polígonos', 'Caminos y accesos'],
+    features: [
+      ['digger', 'Vaciado de solares', 'Excavación de sótanos y garajes hasta la cota que marque el proyecto.'],
+      ['layers', 'Cimentaciones', 'Zapatas, zanjas corridas y pozos para la estructura.'],
+      ['route', 'Zanjas y canalizaciones', 'Apertura de zanjas para saneamiento, agua, electricidad o telecomunicaciones.'],
+      ['terrain', 'Explanación y nivelación', 'Preparación de parcelas, plataformas y accesos a la cota necesaria.'],
+      ['leaf', 'Desbroce previo', 'Retirada de la vegetación y de la capa superficial antes de excavar.'],
+      ['truck', 'Transporte de tierras', 'Retirada de las tierras sobrantes y traslado de áridos a la obra.'],
+    ],
+    process: [
+      ['Estudio del terreno', 'Revisamos el acceso, la superficie, la profundidad y los planos, si los hay.'],
+      ['Presupuesto', 'Te enviamos por escrito el alcance, la maquinaria prevista y el plan de retirada de tierras.'],
+      ['Replanteo', 'Marcamos la zona de trabajo y las cotas junto a tu técnico o encargado.'],
+      ['Excavación y carga', 'Excavamos y cargamos directamente en camión para no acumular tierras.'],
+      ['Entrega', 'Dejamos el terreno refinado y listo para la siguiente fase.'],
+    ],
+    faq: [
+      ['¿Podéis trabajar en parcelas con acceso complicado?', 'Elegimos la maquinaria según el ancho del acceso y el espacio de maniobra. Si hay limitaciones, lo valoramos antes de presupuestar.'],
+      ['¿Qué hacéis con las tierras que sobran?', 'Las cargamos y transportamos a un destino autorizado o al lugar que nos indiques. Si necesitas aportar tierras o áridos, también los transportamos.'],
+      ['¿Podéis encargaros también del derribo previo?', 'Sí. Podemos hacer el derribo, la excavación, el transporte y la gestión de residuos, con un solo interlocutor para toda la obra.'],
+      ['¿Qué necesitáis para darme presupuesto?', 'La ubicación, unas fotos de la parcela y, si los tienes, los planos o las medidas aproximadas. Puedes enviarlo todo por WhatsApp.'],
+      COVER_FAQ,
+    ],
+    photos: ['excavacion-carga-camion-03', 'excavacion-carga-camion-02', 'explanada-movimiento-tierras-04', 'excavadora-explanada-01', 'carga-banera-excavadora-03'],
+  },
+  transportes: {
+    aboutTitle: 'Movemos lo que tu obra necesita',
+    about: [
+      'Trabajamos con cabezas tractoras y semirremolques bañera y basculante para transportar tierras, áridos, escombros y otros materiales a granel, en la provincia de Toledo y en rutas más largas, según encargo.',
+      'Para maquinaria y cargas especiales coordinamos el transporte en góndola y la carga con grúa. Planificamos la ruta, los horarios de carga y descarga y el acceso a la obra para que el material llegue cuando se necesita.',
+    ],
+    aboutImg: 'camion-iveco-carretera-08',
+    forWho: ['Constructoras y promotoras', 'Empresas de excavación y derribo', 'Canteras y plantas de áridos', 'Industria y logística', 'Particulares con obra'],
+    features: [
+      ['truck', 'Bañeras y basculantes', 'Semirremolques para mover tierras, áridos y escombros a granel.'],
+      ['layers', 'Áridos y tierras', 'Transporte de zahorra, arena, grava y tierras entre cantera, planta y obra.'],
+      ['recycle', 'Escombros y residuos', 'Traslado de residuos de obra a planta o vertedero autorizado.'],
+      ['crane', 'Góndola y grúa', 'Transporte de maquinaria pesada y de cargas especiales.'],
+      ['route', 'Rutas según encargo', 'Desde Toledo a otros puntos de España, según el volumen y la planificación.'],
+      ['clock', 'Coordinación con la obra', 'Ajustamos horarios y viajes al ritmo de la máquina para evitar esperas.'],
+    ],
+    process: [
+      ['Solicitud', 'Nos indicas el material, el volumen aproximado, el origen, el destino y la fecha.'],
+      ['Planificación', 'Elegimos el vehículo, la ruta y los horarios de carga y descarga.'],
+      ['Presupuesto', 'Te enviamos el precio por escrito antes de empezar.'],
+      ['Carga y transporte', 'Cargamos en origen con seguridad y transportamos hasta destino.'],
+      ['Descarga', 'Descargamos en el punto acordado: obra, planta, vertedero o nave.'],
+    ],
+    faq: [
+      ['¿Qué tipo de material transportáis?', 'Tierras, áridos, escombros y materiales a granel en bañera o basculante, además de maquinaria y cargas especiales en góndola.'],
+      ['¿Podéis hacer varios viajes para una misma obra?', 'Sí. Se puede planificar una rotación de viajes según el ritmo de carga de la obra; lo concretamos al preparar el presupuesto.'],
+      ['¿Cómo pido presupuesto de un transporte?', 'Escríbenos por WhatsApp o a transportes@albor2026.com con el material, el volumen, el origen, el destino y la fecha.'],
+      COVER_FAQ,
+    ],
+    photos: ['grua-carga-gondola-10', 'carga-banera-excavadora-02', 'descarga-basculante-04', 'carga-banera-excavadora-03', 'camion-iveco-obra-06',
+      'semirremolque-banera-07', 'camion-iveco-obra-05', 'carga-pala-nave-industrial-09'],
+  },
+  'gestion-residuos': {
+    aboutTitle: 'Que tu obra termine limpia',
+    about: [
+      'Cada obra, derribo o vaciado genera residuos que hay que retirar y gestionar correctamente. Nos encargamos de cargarlos, separarlos por tipo siempre que es posible y llevarlos a planta de tratamiento o vertedero autorizado.',
+      'Separar en origen facilita el reciclaje del escombro limpio, la madera o el metal y evita mezclas que complican la gestión. Al terminar, limpiamos la zona de trabajo para que puedas seguir con tu proyecto.',
+    ],
+    aboutImg: 'residuos-madera-palets-01',
+    forWho: ['Obras y reformas', 'Derribos y demoliciones', 'Vaciados de naves y locales', 'Industria y comercio', 'Particulares'],
+    features: [
+      ['recycle', 'Escombro de obra', 'Retirada de hormigón, ladrillo, tejas y restos cerámicos.'],
+      ['layers', 'Separación por tipos', 'Madera, metal, plástico y escombro limpio, cada uno a su destino.'],
+      ['box', 'Voluminosos y enseres', 'Muebles, estanterías, palets y restos de vaciados.'],
+      ['truck', 'Carga y transporte', 'Carga con maquinaria y traslado en bañera o basculante.'],
+      ['shield', 'Destino autorizado', 'Entrega en planta de tratamiento o vertedero autorizado.'],
+      ['check', 'Limpieza final', 'La zona de trabajo queda despejada y limpia.'],
+    ],
+    process: [
+      ['Nos cuentas', 'Qué tipo de residuo es, cuánto hay aproximadamente y dónde está.'],
+      ['Valoración', 'Con fotos o una visita estimamos el volumen y los medios de carga.'],
+      ['Presupuesto', 'Te enviamos el presupuesto por escrito antes de empezar.'],
+      ['Retirada', 'Cargamos, separamos y transportamos a un destino autorizado.'],
+      ['Zona limpia', 'Terminamos con la limpieza de la zona de trabajo.'],
+    ],
+    faq: [
+      ['¿Qué residuos retiráis?', 'Sobre todo residuos de construcción y demolición: escombro, tierras, madera, metal, palets y voluminosos de obras y vaciados. Si tienes otro tipo de residuo, consúltanos.'],
+      ['¿A dónde van los residuos?', 'A plantas de tratamiento o vertederos autorizados, según el tipo de material.'],
+      ['¿Retiráis residuos de una obra que no habéis hecho vosotros?', 'Sí. Podemos retirar los residuos de cualquier obra o vaciado, aunque el trabajo lo haya hecho otra empresa.'],
+      COVER_FAQ,
+    ],
+    photos: ['derribo-entre-medianeras-carga-04', 'residuos-nave-camion-02', 'vaciado-local-contenedores-01', 'carga-pala-nave-industrial-09', 'derribo-vivienda-escombros-02'],
+  },
+  vaciados: {
+    aboutTitle: 'Espacios vacíos, limpios y listos',
+    about: [
+      'Vaciamos naves industriales, locales comerciales, oficinas y viviendas de forma ordenada. Desmontamos estanterías y mobiliario, cargamos todo lo que hay que retirar y lo llevamos a su destino.',
+      'Es un servicio pensado para cierres de negocio, cambios de inquilino, herencias, reformas o ventas de inmuebles. Te entregamos el espacio despejado y limpio, sin que tengas que coordinar a varias empresas.',
+    ],
+    aboutImg: 'vaciado-local-comercial-03',
+    forWho: ['Cierre o traslado de negocio', 'Cambio de inquilino', 'Herencias', 'Antes de una reforma', 'Venta o alquiler del inmueble'],
+    features: [
+      ['factory', 'Naves industriales', 'Retirada de estanterías, maquinaria en desuso, palets y restos de actividad.'],
+      ['building', 'Locales y oficinas', 'Mobiliario, mostradores, archivos y equipamiento comercial.'],
+      ['home', 'Viviendas y trasteros', 'Muebles, enseres y objetos acumulados.'],
+      ['hammer', 'Desmontaje', 'Desmontamos estanterías, muebles e instalaciones para cargarlos con seguridad.'],
+      ['recycle', 'Gestión de residuos', 'Cada material se lleva a su destino autorizado.'],
+      ['check', 'Limpieza final', 'Entregamos el espacio limpio y listo para su nuevo uso.'],
+    ],
+    process: [
+      ['Nos cuentas', 'Tipo de espacio, superficie aproximada y qué hay que retirar. Mejor con fotos.'],
+      ['Valoración', 'Estimamos el volumen, los accesos y los medios necesarios; si hace falta, lo visitamos.'],
+      ['Presupuesto', 'Te enviamos el presupuesto por escrito y acordamos la fecha.'],
+      ['Vaciado', 'Desmontamos, cargamos y retiramos de forma ordenada.'],
+      ['Entrega', 'Limpieza final y espacio listo.'],
+    ],
+    faq: [
+      ['¿Qué pasa con lo que no se quiere retirar?', 'Antes de empezar acordamos contigo qué se retira y qué se queda. Lo que se retira se gestiona según su tipo.'],
+      ['¿Cuánto tarda un vaciado?', 'Depende del volumen, los accesos y el tipo de espacio. Te damos una previsión en el presupuesto.'],
+      ['¿Tengo que estar presente?', 'No es imprescindible. Basta con acordar el acceso y lo que hay que retirar antes de empezar.'],
+      COVER_FAQ,
+    ],
+    photos: ['vaciado-local-contenedores-01', 'vaciado-local-comercial-02', 'vivienda-vaciada-limpia-04'],
+  },
+  limpiezas: {
+    aboutTitle: 'Viviendas, exteriores y parcelas a punto',
+    about: [
+      'Hacemos limpiezas integrales de viviendas y de espacios exteriores, como patios, muros y accesos, para dejarlos en condiciones de uso, venta o alquiler.',
+      'También desbrozamos parcelas, solares y terrenos. Mantener la vegetación controlada mejora el aspecto de la finca, ayuda a prevenir incendios en los meses secos y evita problemas con vecinos y ayuntamientos.',
+    ],
+    aboutImg: 'vivienda-vaciada-limpia-04',
+    forWho: ['Viviendas tras un vaciado', 'Parcelas y solares', 'Comunidades de propietarios', 'Fincas rústicas', 'Antes de vender o alquilar'],
+    features: [
+      ['home', 'Limpieza integral de viviendas', 'Limpieza a fondo tras un vaciado o una obra, o antes de entregar la vivienda.'],
+      ['building', 'Patios, muros y exteriores', 'Limpieza de la suciedad acumulada en las zonas exteriores.'],
+      ['leaf', 'Desbroce de parcelas', 'Eliminación de maleza y matorral en solares y terrenos.'],
+      ['shield', 'Prevención de incendios', 'Parcelas y lindes limpios de vegetación seca.'],
+      ['recycle', 'Retirada de restos', 'Carga y traslado de los restos vegetales y de los residuos.'],
+      ['eye', 'Antes y después', 'Te enseñamos el resultado con fotos del estado inicial y del final.'],
+    ],
+    process: [
+      ['Nos cuentas', 'Qué hay que limpiar o desbrozar, la superficie aproximada y la ubicación.'],
+      ['Valoración', 'Con fotos o una visita estimamos el trabajo y los medios.'],
+      ['Presupuesto', 'Te enviamos el presupuesto por escrito.'],
+      ['Limpieza o desbroce', 'Hacemos el trabajo con los medios adecuados a cada espacio.'],
+      ['Retirada', 'Retiramos los restos y dejamos el espacio listo.'],
+    ],
+    faq: [
+      ['¿Cuándo conviene desbrozar una parcela?', 'Lo habitual es hacerlo antes de la época de calor. Muchos ayuntamientos exigen mantener los solares limpios de vegetación seca.'],
+      ['¿Retiráis los restos del desbroce?', 'Sí. Cargamos y retiramos los restos vegetales para que la parcela quede limpia.'],
+      COVER_FAQ,
+    ],
+    photos: [], // pendiente: fotos reales de limpiezas y desbroces (antes y después)
+  },
+};
+for (const s of SERVICES) Object.assign(s, CONTENT[s.slug]);
+
 /* ------------------------------------------------------------------ */
 /* Plantilla común                                                     */
 /* ------------------------------------------------------------------ */
-const NAV = [...SERVICES.map(s => [s.slug + '.html', s.nav, s.star]), ['trabajos.html', 'Trabajos']];
+const NAV = [...SERVICES.map(s => [s.slug + '.html', s.nav, s.star])];
 
 function layout({ file, title, desc, body, intro = '', bodyClass = '' }) {
   const current = (href) => href === file ? ' aria-current="page"' : '';
@@ -276,7 +481,6 @@ function footer() {
       <div>
         <h2 class="footer__title">Empresa</h2>
         <ul>
-          <li><a href="trabajos.html">Trabajos</a></li>
           <li><a href="contacto.html">Contacto y cobertura</a></li>
           <li><a href="guia-estilo.html">Guía de estilo (demo)</a></li>
         </ul>
@@ -499,7 +703,6 @@ ${stepsBlock(false)}
     </div>
   </div>
   <div class="marquee reveal" data-pause-offscreen><div class="marquee__track">${mq}${mq.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>
-  <div class="container" style="text-align:center;margin-top:2.5rem"><a class="btn btn--ghost" href="trabajos.html">Ver todos los trabajos ${icon('arrow')}</a></div>
 </section>
 
 ${coverageBlock()}
@@ -514,8 +717,33 @@ ${ctaBlock()}`;
 /* ------------------------------------------------------------------ */
 /* Páginas de servicio                                                 */
 /* ------------------------------------------------------------------ */
+// Galería ordenada en mosaico: la primera foto es la destacada (2×2) y el resto se reparten
+// para que las filas queden siempre completas (4 columnas en escritorio, 2 en móvil).
+function photoGrid(list) {
+  const n = list.length, rest = n - 5;
+  const span = (i) => {
+    if (i === 0) return ' pgrid__item--big';
+    if (n === 3) return ' pgrid__item--half';
+    if (i >= 5 && (rest === 1 || rest === 2 || (rest === 3 && i === 5))) return rest === 1 ? ' pgrid__item--full' : ' pgrid__item--half';
+    return '';
+  };
+  const mWide = (n - 1) % 2 === 1 ? n - 1 : -1; // en móvil, la última ocupa la fila si queda sola
+  return `<div class="pgrid">${list.map((name, i) => `<button class="pgrid__item${span(i)}${i === mWide ? ' pgrid__item--mwide' : ''}" type="button" data-full="${IMG[name].full}" aria-label="Ampliar: ${IMG[name].alt}">${img(name, { sizes: i === 0 ? '(max-width:760px) 92vw, 50vw' : '(max-width:760px) 46vw, 25vw' })}<span class="pgrid__cap">${IMG[name].alt}</span></button>`).join('')}</div>`;
+}
+
+const lightbox = () => `<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imágenes" hidden>
+  <button class="lightbox__btn lightbox__close" type="button" aria-label="Cerrar">${icon('close')}</button>
+  <button class="lightbox__btn lightbox__prev" type="button" aria-label="Anterior">${icon('left')}</button>
+  <figure style="margin:0"><img src="" alt=""><figcaption class="lightbox__cap"></figcaption></figure>
+  <button class="lightbox__btn lightbox__next" type="button" aria-label="Siguiente">${icon('right')}</button>
+</div>`;
+
 function servicePage(s) {
   const others = SERVICES.filter(o => o !== s);
+  // Fondos alternos (blanco / gris) para que las secciones se distingan sin repetir.
+  let alt = false; const bg = () => (alt = !alt) ? '' : ' section--grey';
+  const sAbout = bg(), sFeat = bg();
+  const sGallery = bg(), sVideos = s.videos.length ? bg() : '', sFaq = bg(), sOthers = bg();
   const body = `
 <section class="page-hero">
   ${img(s.hero, { cls: 'page-hero__bg', eager: true, alt: '', sizes: '(max-width:760px) 380px, 100vw' })}
@@ -530,87 +758,81 @@ function servicePage(s) {
     </div>
   </div>
 </section>
+<nav class="subnav" aria-label="En esta página">
+  <div class="container">
+    <a href="#que-hacemos">Qué hacemos</a><a href="#incluye">Qué incluye</a><a href="#proceso">Proceso</a>${s.photos.length ? '<a href="#galeria">Galería</a>' : ''}${s.videos.length ? '<a href="#videos">Vídeos</a>' : ''}<a href="#preguntas">Preguntas</a>
+  </div>
+</nav>
 ${s.pending ? `<div class="container" style="margin-top:2rem"><p class="dev-note"><strong>Nota de la demo:</strong> este servicio aparece en los carteles, pero en la reunión no se confirmó. Hay que verificarlo con el cliente antes de publicarlo.</p></div>` : ''}
-<section class="section">
-  <div class="container split">
+<section class="section${sAbout}" id="que-hacemos">
+  <div class="container split split--about">
     <div class="reveal">
-      <span class="eyebrow">${s.nav}</span>
-      <h2>Qué incluye</h2>
-      <ul class="checklist">${s.includes.map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>
-      <a class="btn btn--primary" href="contacto.html?servicio=${encodeURIComponent(s.title)}">Preparar mi consulta ${icon('arrow')}</a>
+      <span class="eyebrow">Qué hacemos</span>
+      <h2>${s.aboutTitle}</h2>
+      ${s.about.map(p => `<p class="about__p">${p}</p>`).join('\n      ')}
+      <h3 class="mini-title">Para quién</h3>
+      <ul class="chips">${s.forWho.map(t => `<li>${t}</li>`).join('')}</ul>
     </div>
-    <div class="media-stack reveal" style="--d:.1s">
-      <div class="media-stack__main">${img(s.gallery[0])}</div>
-      ${s.gallery[1] ? `<div class="media-stack__float">${img(s.gallery[1], { sizes: '240px' })}</div>` : ''}
-    </div>
+    <figure class="about__media reveal" style="--d:.1s">
+      ${img(s.aboutImg, { sizes: '(max-width:760px) 92vw, 45vw' })}
+      <figcaption>${IMG[s.aboutImg].alt}</figcaption>
+    </figure>
   </div>
 </section>
-${s.videos.length ? `<section class="section section--grey">
+<section class="section${sFeat}" id="incluye">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Qué incluye</span><h2>Todo el servicio, con un solo equipo</h2></div>
+    <div class="features">${s.features.map(([ic, t, d], i) => `
+      <article class="feature reveal" style="--d:${(i % 3) * 0.06}s"><div class="feature__icon">${icon(ic)}</div><h3>${t}</h3><p>${d}</p></article>`).join('')}
+    </div>
+    <p class="features__cta reveal"><a class="btn btn--primary" href="contacto.html?servicio=${encodeURIComponent(s.title)}">Preparar mi consulta ${icon('arrow')}</a></p>
+  </div>
+</section>
+<section class="section section--dark" id="proceso">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Cómo trabajamos</span><h2>Así es un encargo de ${s.nav.toLowerCase()}</h2></div>
+    <ol class="process">${s.process.map(([t, d], i) => `<li class="reveal" style="--d:${i * 0.06}s"><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+  </div>
+</section>
+${s.photos.length ? `<section class="section${sGallery}" id="galeria">
+  <div class="container">
+    <div class="section-head section-head--row reveal">
+      <div><span class="eyebrow">Galería</span><h2>Trabajos de ${s.nav.toLowerCase()}</h2></div>
+      <p>Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.</p>
+    </div>
+    ${photoGrid(s.photos)}
+  </div>
+</section>` : `<div class="container" style="margin-block:3rem"><p class="dev-note"><strong>Galería pendiente:</strong> faltan fotos reales de limpiezas y desbroces (mejor en pares de antes y después). Las imágenes de los carteles no se usan porque no son trabajos reales.</p></div>`}
+${s.videos.length ? `<section class="section${sVideos}" id="videos">
   <div class="container">
     <div class="section-head reveal"><span class="eyebrow">En obra</span><h2>Así trabajamos</h2></div>
-    <div class="reels">${s.videos.map(v => video(...v)).join('')}</div>
+    <div class="reels" style="--n:${s.videos.length}">${s.videos.map(v => video(...v)).join('')}</div>
   </div>
 </section>` : ''}
-<section class="section">
-  <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Galería</span><h2>Trabajos de ${s.nav.toLowerCase()}</h2></div>
-    <div class="gallery gallery--static">${s.gallery.map(n => `<figure class="gallery__item reveal">${img(n, { sizes: '(max-width:760px) 92vw, 33vw' })}<figcaption class="gallery__cap">${IMG[n].alt}</figcaption></figure>`).join('')}</div>
-    <p style="margin-top:1.5rem"><a href="trabajos.html">Ver la galería completa →</a></p>
+<section class="section${sFaq}" id="preguntas">
+  <div class="container split split--faq">
+    <div class="reveal">
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2>Lo que más nos preguntan</h2>
+      <p class="lead">¿Tienes otra duda? Escríbenos y te respondemos directamente.</p>
+      <a class="btn btn--wa" href="${wa(s.msg)}" target="_blank" rel="noopener">${waIcon} Preguntar por WhatsApp</a>
+    </div>
+    <div class="faq reveal" style="--d:.1s">${s.faq.map(([q, a], i) => `
+      <details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    </div>
   </div>
 </section>
-${stepsBlock(true)}
-<section class="section">
+<section class="section${sOthers}">
   <div class="container">
     <div class="section-head reveal"><span class="eyebrow">Otros servicios</span><h2>También podemos ayudarte con</h2></div>
     <div class="services">${others.slice(0, 3).map(o => `<a class="svc reveal" href="${o.slug}.html">${img(o.card, { alt: '', sizes: '(max-width:760px) 92vw, 33vw' })}<h3>${o.title}</h3><p>${o.short}</p><span class="svc__more">Ver servicio ${icon('arrow')}</span></a>`).join('')}</div>
   </div>
 </section>
-${ctaBlock(s.msg, s.mail || CO.mail)}`;
-  return layout({ file: s.slug + '.html', title: `${s.title} en Toledo · ALBOR 2026`, desc: `${s.short} Base en Toledo, obras en toda España según encargo.`, body });
-}
-
-/* ------------------------------------------------------------------ */
-/* Trabajos                                                            */
-/* ------------------------------------------------------------------ */
-function trabajos() {
-  const CATS = [['derribos-demoliciones', 'Derribos'], ['excavaciones-movimiento-tierras', 'Excavaciones'], ['transportes', 'Transportes'], ['gestion-residuos', 'Residuos'], ['vaciados-limpiezas', 'Vaciados y limpiezas']];
-  const items = CATS.flatMap(([c]) => media.img[c].map(m => m.file.replace('.webp', '')).filter(n => !EXCLUDE.has(n)));
-  const reels = [['derribos-demoliciones', 'derribo-vivienda-excavadora-01.mp4', 'Derribo de vivienda'], ['derribos-demoliciones', 'demolicion-cizalla-03.mp4', 'Demolición con cizalla'], ['transportes', 'descarga-basculante-02.mp4', 'Descarga con basculante'], ['gestion-residuos', 'residuos-mixtos-excavadora-02.mp4', 'Gestión de residuos']];
-  const body = `
-<section class="page-hero page-hero--plain">
-  <div class="container">
-    <div class="breadcrumb"><a href="index.html">Inicio</a> / Trabajos</div>
-    <span class="eyebrow">Galería</span>
-    <h1>Trabajos realizados</h1>
-    <p class="lead">Fotos y vídeos de obras reales de nuestro equipo. Las imágenes de clientes solo se publican con autorización.</p>
-  </div>
-</section>
-<section class="section">
-  <div class="container">
-    <div class="filters" role="group" aria-label="Filtrar por servicio">
-      <button class="filter" type="button" data-filter="all" aria-pressed="true">Todos</button>
-      ${CATS.map(([c, l]) => `<button class="filter" type="button" data-filter="${c}" aria-pressed="false">${l}</button>`).join('\n      ')}
-    </div>
-    <h2 class="sr-only">Galería de trabajos</h2>
-    <div class="gallery gallery--filter">
-      ${items.map(n => `<button class="gallery__item" type="button" data-cat="${IMG[n].cat}" data-full="${IMG[n].full}">${img(n, { sizes: '(max-width:760px) 92vw, 33vw' })}<span class="gallery__cap">${IMG[n].alt}</span></button>`).join('\n      ')}
-    </div>
-  </div>
-</section>
-<section class="section section--grey">
-  <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Vídeos</span><h2>En obra</h2></div>
-    <div class="reels">${reels.map(v => video(...v)).join('')}</div>
-  </div>
-</section>
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imágenes" hidden>
-  <button class="lightbox__btn lightbox__close" type="button" aria-label="Cerrar">${icon('close')}</button>
-  <button class="lightbox__btn lightbox__prev" type="button" aria-label="Anterior">${icon('left')}</button>
-  <figure style="margin:0"><img src="" alt=""><figcaption class="lightbox__cap"></figcaption></figure>
-  <button class="lightbox__btn lightbox__next" type="button" aria-label="Siguiente">${icon('right')}</button>
-</div>
-${ctaBlock()}`;
-  return layout({ file: 'trabajos.html', title: 'Trabajos realizados · ALBOR 2026', desc: 'Galería de derribos, excavaciones, transportes, gestión de residuos y vaciados realizados por ALBOR 2026.', body });
+${ctaBlock(s.msg, s.mail || CO.mail)}
+${s.photos.length ? lightbox() : ''}`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) };
+  return layout({ file: s.slug + '.html', title: `${s.title} en Toledo · ALBOR 2026`, desc: `${s.short} Base en Toledo, obras en toda España según encargo.`,
+    body: body + `\n<script type="application/ld+json">${JSON.stringify(faqLd)}</script>` });
 }
 
 /* ------------------------------------------------------------------ */
@@ -782,7 +1004,6 @@ const notFound = () => layout({ file: '404.html', title: 'Página no encontrada 
 const out = {
   'index.html': home(),
   ...Object.fromEntries(SERVICES.map(s => [s.slug + '.html', servicePage(s)])),
-  'trabajos.html': trabajos(),
   'contacto.html': contacto(),
   'aviso-legal.html': avisoLegal(),
   'privacidad.html': privacidad(),
