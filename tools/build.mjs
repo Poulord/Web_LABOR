@@ -720,6 +720,50 @@ ${ctaBlock()}`;
 /* ------------------------------------------------------------------ */
 /* Páginas de servicio                                                 */
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Animación de entrada de cada servicio (estilos en styles.css, «.hfx») */
+/* ------------------------------------------------------------------ */
+// Valores pseudoaleatorios con semilla: el HTML generado es siempre el mismo.
+const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fmt = (n) => +n.toFixed(2);
+function heroFx(slug) {
+  const rnd = seeded(slug.length * 7919);
+  let inner = '';
+  if (slug === 'derribos-demoliciones') {
+    // Muro de 8×5 bloques que cae desde el punto de impacto (arriba a la derecha, donde está la máquina)
+    const blocks = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+      const dist = Math.hypot(c - 6, r - 1);
+      blocks.push(`<span class="hfx__block" style="--d:${fmt(.3 + dist * .06 + rnd() * .08)}s;--x:${Math.round((c - 4) * 6 + (rnd() - .5) * 60)}px;--r:${Math.round((rnd() - .5) * 70)}deg"></span>`);
+    }
+    const motes = Array.from({ length: 8 }, (_, i) => `<span class="hfx__mote hfx__loop" style="left:${Math.round(8 + rnd() * 84)}%;bottom:${Math.round(rnd() * 30)}%;animation-delay:${fmt(1.6 + i * 1.3)}s"></span>`).join('');
+    inner = `<div class="hfx__wall hfx__cover">${blocks.join('')}</div>
+    <svg class="hfx__crack hfx__cover" viewBox="0 0 1000 500" preserveAspectRatio="none"><path d="M780 120 L740 180 L760 230 L700 300 L720 350 L660 430 M760 230 L840 270 L830 330 M700 300 L620 290"/></svg>
+    <span class="hfx__dust"></span>${motes}`;
+  } else if (slug === 'excavaciones') {
+    const tones = [['#4a3a26', '#3d2f1f'], ['#3b2e1e', '#302518'], ['#2e2418', '#251d14'], ['#1f1a14', '#16130f']];
+    inner = tones.map(([c1, c2], i) => `<span class="hfx__layer hfx__cover" style="--i:${i};--c1:${c1};--c2:${c2};--d:${fmt(.15 + i * .17)}s"></span>`).join('') +
+      `<div class="hfx__topo"><svg class="hfx__loop" viewBox="0 0 400 400">${[40, 75, 110, 145, 180].map((r, i) => `<ellipse cx="${200 + i * 4}" cy="${200 - i * 3}" rx="${r}" ry="${fmt(r * .72)}"/>`).join('')}</svg></div>`;
+  } else if (slug === 'transportes') {
+    const streaks = Array.from({ length: 6 }, (_, i) => `<span class="hfx__streak" style="top:${Math.round(18 + rnd() * 64)}%;--d:${fmt(.1 + i * .1)}s"></span>`).join('');
+    inner = `<span class="hfx__shutter hfx__cover"></span>${streaks}<span class="hfx__lane hfx__loop"></span>`;
+  } else if (slug === 'gestion-residuos') {
+    const colors = ['#0a1730', '#11264a', '#1e3317', '#0d1d3e', '#2a3a1a', '#0a1730'];
+    inner = `<div class="hfx__slats hfx__cover">${colors.map((c, i) => `<span class="hfx__slat" style="--c:${c};--d:${fmt(.15 + i * .08)}s"></span>`).join('')}</div>
+    <div class="hfx__cycle"><svg class="hfx__loop" viewBox="0 0 200 200"><path d="M100 30 A70 70 0 0 1 160 65 M150 48 L160 65 L141 70"/><path d="M160 135 A70 70 0 0 1 100 170 M118 160 L100 170 L108 151"/><path d="M40 135 A70 70 0 0 1 40 65 M30 82 L40 65 L52 82"/></svg></div>`;
+  } else if (slug === 'vaciados') {
+    const boxes = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) boxes.push(`<span class="hfx__box" style="--d:${fmt(.15 + (6 - c) * .1 + r * .04 + rnd() * .05)}s"></span>`);
+    inner = `<div class="hfx__boxes hfx__cover">${boxes.join('')}</div><span class="hfx__beam hfx__loop"></span>`;
+  } else if (slug === 'limpiezas') {
+    const sparks = Array.from({ length: 7 }, (_, i) => `<span class="hfx__spark hfx__loop" style="left:${Math.round(40 + rnd() * 55)}%;top:${Math.round(10 + rnd() * 75)}%;animation-delay:${fmt(1.6 + i * .45)}s"></span>`).join('');
+    inner = `<span class="hfx__dirt hfx__cover"></span><span class="hfx__sweep"></span>${sparks}`;
+  }
+  return `<div class="hfx hfx--${slug}" aria-hidden="true" data-pause-offscreen>
+    ${inner}
+  </div>`;
+}
+
 // Galería ordenada en mosaico: la primera foto es la destacada (2×2) y el resto se reparten
 // para que las filas queden siempre completas (4 columnas en escritorio, 2 en móvil).
 function photoGrid(list) {
@@ -748,8 +792,9 @@ function servicePage(s) {
   const sAbout = bg(), sFeat = bg();
   const sGallery = bg(), sVideos = s.videos.length ? bg() : '', sFaq = bg(), sOthers = bg();
   const body = `
-<section class="page-hero">
+<section class="page-hero page-hero--fx page-hero--${s.slug}">
   ${img(s.hero, { cls: 'page-hero__bg', eager: true, alt: '', sizes: '(max-width:760px) 380px, 100vw' })}
+  ${heroFx(s.slug)}
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Inicio</a> / ${s.title}</div>
     <span class="eyebrow">${s.claim}</span>
