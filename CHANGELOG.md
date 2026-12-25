@@ -4,6 +4,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-25
+
 ### Añadido
 - Panel de administración en `/admin/` para editar la web sin programar:
   - textos, fotos, vídeos, galerías, iconos y datos de empresa;

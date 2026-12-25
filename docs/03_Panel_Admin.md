@@ -2,7 +2,7 @@
 
 El panel permite cambiar la web sin programar: textos, fotos, colocación de elementos y animaciones de entrada. Está pensado para el equipo de ALBOR (dirección, marketing u otra persona de la empresa).
 
-> **En desarrollo** en la rama `feature/admin-panel`. Todavía no está en `main` ni en la demo publicada.
+> Disponible desde la versión 0.7.0. La demo de GitHub Pages solo muestra la web: el panel necesita un servidor con Node (ver «Publicarlo»).
 
 ## Cómo se usa
 

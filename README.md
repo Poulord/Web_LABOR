@@ -9,7 +9,7 @@ Web corporativa de ALBOR 2026 (Toledo): derribos y demoliciones, excavaciones, t
 3. [docs/fuentes/](docs/fuentes/): notas originales (acta de la reunión del 10/12/2026, datos de contacto y datos fiscales). Solo lectura.
 4. [DESPLIEGUE.md](DESPLIEGUE.md): cómo ver la demo en local y publicarla en Vercel, Netlify, GitHub Pages o Docker.
 5. [CONTRIBUTING.md](CONTRIBUTING.md): guía de desarrollo (ramas, commits, versiones y revisión). [CHANGELOG.md](CHANGELOG.md): historial de versiones.
-6. [docs/03_Panel_Admin.md](docs/03_Panel_Admin.md): panel de administración para editar la web sin programar (en desarrollo).
+6. [docs/03_Panel_Admin.md](docs/03_Panel_Admin.md): panel de administración para editar la web sin programar.
 
 **Empresa:** NIF B88762893 · Calle El Olmo, 28, 45270 Mocejón (Toledo) · +34 650 608 786
 

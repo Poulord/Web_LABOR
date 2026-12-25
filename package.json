@@ -1,6 +1,6 @@
 {
   "name": "albor-web",
-  "version": "0.7.0-dev",
+  "version": "0.7.0",
   "private": true,
   "description": "Web de ALBOR 2026 con panel de administración para editar textos, fotos y diseño.",
   "type": "module",
