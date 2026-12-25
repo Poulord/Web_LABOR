@@ -226,7 +226,7 @@
     "mh": 768
    },
    {
-    "file": "camion-iveco-carretera-08.webp",
+    "file": "camion-banera-carretera-08.webp",
     "w": 1600,
     "h": 1200,
     "tw": 640,
@@ -235,7 +235,7 @@
     "mh": 768
    },
    {
-    "file": "camion-iveco-obra-05.webp",
+    "file": "cabeza-tractora-obra-05.webp",
     "w": 1200,
     "h": 1600,
     "tw": 480,
@@ -244,7 +244,7 @@
     "mh": 1024
    },
    {
-    "file": "camion-iveco-obra-06.webp",
+    "file": "camion-banera-obra-06.webp",
     "w": 1600,
     "h": 1200,
     "tw": 640,
@@ -390,8 +390,8 @@
    "residuos-mixtos-excavadora-02.mp4"
   ],
   "transportes": [
-   "camion-iveco-nave-04.mp4",
-   "camion-iveco-obra-01.mp4",
+   "camion-nave-04.mp4",
+   "camion-obra-01.mp4",
    "descarga-basculante-02.mp4",
    "descarga-basculante-03-posible-duplicado.mp4"
   ],

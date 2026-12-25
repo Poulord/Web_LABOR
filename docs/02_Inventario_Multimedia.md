@@ -83,10 +83,10 @@ Valores de **Uso**: **Hero** (cabecera principal), **Destacada** (tarjeta o port
 | `carga-banera-excavadora-02.webp` | img_13 | Igual, camión Iveco en primer plano | Destacada |
 | `carga-banera-excavadora-03.webp` | img_6 | Igual, otro ángulo | Galería |
 | `descarga-basculante-04.webp` | img_7 | Semirremolque basculante descargando | Destacada |
-| `camion-iveco-obra-05.webp` | img_5 | Iveco S-Way frontal en obra (vertical) | Galería (móvil) |
-| `camion-iveco-obra-06.webp` | img_9 | Iveco con bañera en explanada | Galería |
+| `cabeza-tractora-obra-05.webp` | img_5 | Iveco S-Way frontal en obra (vertical) | Galería (móvil) |
+| `camion-banera-obra-06.webp` | img_9 | Iveco con bañera en explanada | Galería |
 | `semirremolque-banera-07.webp` | img_15 | Bañera con lona en camino | Galería |
-| `camion-iveco-carretera-08.webp` | img_19 | Iveco en carretera con conos | Galería |
+| `camion-banera-carretera-08.webp` | img_19 | Iveco en carretera con conos | Galería |
 | `carga-pala-nave-industrial-09.webp` | img_20 | Pala cargadora CAT cargando un camión junto a una nave | Destacada (residuos y transportes) |
 | `grua-carga-gondola-10.webp` | img_30 | Grúa cargando sobre góndola | Galería (transporte especial) |
 | `camion-pluma-carga-maquinaria-11.webp` | img_34 | Camión pluma cargando maquinaria | ⚠️ Rótulo de otra empresa ("V.A.F"). Pedir permiso o difuminar |
@@ -142,10 +142,10 @@ Todos son **verticales** (576×1024 o 464×832) y van mejor para móvil, *reels*
 | `entorno-fachada-pre-derribo-07.mp4` | video_7 | 40 s | Fachada (¿antes del derribo?) ⚠️ revisar |
 | `recorrido-obra-largo-08.mp4` | video_8 | 100 s | Calle arbolada. El más largo (9 MB) ⚠️ revisar y recortar |
 | **transportes/** | | | |
-| `camion-iveco-obra-01.mp4` | video_2 | 12 s | Iveco en explanada |
+| `camion-obra-01.mp4` | video_2 | 12 s | Iveco en explanada |
 | `descarga-basculante-02.mp4` | video_4 | 22 s | Basculante descargando |
 | `descarga-basculante-03-posible-duplicado.mp4` | video_17 | 22 s | ⚠️ Mismo plano y tamaño casi idéntico a video_4. Probable duplicado |
-| `camion-iveco-nave-04.mp4` | video_14 | 28 s | Iveco dentro de una nave |
+| `camion-nave-04.mp4` | video_14 | 28 s | Iveco dentro de una nave |
 | **gestion-residuos/** | | | |
 | `descarga-escombrera-01.mp4` | video_10 | 8 s | Basculante en escombrera |
 | `residuos-mixtos-excavadora-02.mp4` | video_11 | 22 s | Residuos mixtos con excavadora |
