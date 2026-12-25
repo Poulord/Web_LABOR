@@ -19,6 +19,7 @@
       const nav = performance.getEntriesByType('navigation')[0];
       const fromSite = document.referrer && new URL(document.referrer).origin === location.origin;
       internal = (nav && nav.type === 'back_forward') || (fromSite && !(nav && nav.type === 'reload'));
+      if (/[?&]sin-intro\b/.test(location.search) || window.self !== window.top) internal = true; // vista previa del panel
     } catch (e) {}
     if (internal || reduced) {
       intro.remove();            // sus imágenes (data-src) nunca llegan a descargarse
@@ -196,7 +197,7 @@
     const apply = c => { window.alborConsent = c; /* Aquí se cargarían Analytics/Ads si c.analytics / c.marketing */ };
     const save = c => { try { localStorage.setItem(KEY, JSON.stringify({ ...c, date: new Date().toISOString() })); } catch (e) {} banner.hidden = true; apply(c); };
     const saved = read();
-    if (saved) apply(saved); else setTimeout(() => { banner.hidden = false; }, intro && intro.isConnected ? 3800 : 600);
+    if (saved) apply(saved); else if (window.self === window.top) setTimeout(() => { banner.hidden = false; }, intro && intro.isConnected ? 3800 : 600);
     $('[data-consent="accept"]', banner).addEventListener('click', () => save({ analytics: true, marketing: true }));
     $('[data-consent="reject"]', banner).addEventListener('click', () => save({ analytics: false, marketing: false }));
     $('[data-consent="config"]', banner).addEventListener('click', e => {
