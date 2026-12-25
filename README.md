@@ -54,3 +54,7 @@ node tools/build.mjs
 | `deploy/`, `Dockerfile`, `Dockerfile.panel`, `.github/` | Configuración de despliegue |
 | `docs/` | Documentación del proyecto |
 | `_originales/` | JPEG, vídeos y logo originales (copia de seguridad, no se publica) |
+
+## Licencia
+
+Privativa: **todos los derechos reservados** por Transportes Albor 2026, S.L.U. El código, el diseño, los textos, las fotos, los vídeos y la marca no se pueden copiar ni reutilizar sin autorización por escrito, aunque el repositorio sea público. Ver [LICENSE](LICENSE).

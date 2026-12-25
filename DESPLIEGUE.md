@@ -33,11 +33,21 @@ npx vercel deploy web
 
 ## Opción 3: GitHub Pages
 
-1. Sube el proyecto a un repositorio de GitHub, en la rama `main`.
-2. En el repositorio: **Settings → Pages → Source: GitHub Actions**.
-3. El workflow `.github/workflows/pages.yml` publica `web/` en cada push.
+GitHub Pages solo deja publicar la raíz o `/docs` de una rama, y la web está en `web/`. Por eso el workflow `.github/workflows/pages.yml` copia `web/` a la rama `gh-pages`, que es la que se publica:
 
-La URL será `https://<usuario>.github.io/<repositorio>/`. Funciona porque todas las rutas son relativas.
+| Push a | Se publica en |
+|---|---|
+| `main` | `https://poulord.github.io/Web_LABOR/` (la demo) |
+| `develop` | `https://poulord.github.io/Web_LABOR/develop/` (para revisar antes de una versión) |
+
+Antes de publicar, el workflow comprueba que `web/` está al día con `tools/build.mjs` y que no falta ningún archivo. Si algo falla, no publica.
+
+Configuración (una sola vez, cuando ya exista la rama `gh-pages`):
+1. En el repositorio: **Settings → Pages**.
+2. **Source:** Deploy from a branch.
+3. **Branch:** `gh-pages`, carpeta `/ (root)`. Pulsa **Save**.
+
+Funciona porque todas las rutas de la web son relativas.
 
 ## Opción 4: Docker (nginx)
 
