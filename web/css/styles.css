@@ -863,3 +863,18 @@ html[data-theme="dark"] .motion-btn { background: rgba(21, 36, 63, .9); color: v
 html[data-theme="dark"] .media-stack__float { border-color: var(--surface); }
 html[data-theme="dark"] .feature__icon, html[data-theme="dark"] .contact-card__icon, html[data-theme="dark"] .step__icon { background: #1f4a8a; }
 .field input::placeholder, .field textarea::placeholder { color: var(--text-soft); opacity: .8; }
+
+/* =========== Pie: redes sociales · Contacto: tarjeta informativa (sin enlace) =========== */
+.footer__social-title { margin: 1.4rem 0 .6rem; color: #fff; font-weight: 600; }
+.footer__social { display: flex; flex-wrap: wrap; gap: .6rem; }
+.footer__social a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.25); transition: background .2s, border-color .2s; }
+.footer__social a:hover { background: var(--olive); border-color: var(--olive); color: #fff; }
+.footer__social svg { width: 20px; height: 20px; }
+.contact-card--static:hover { transform: none; border-color: var(--grey-200); box-shadow: none; }
+.contact-card .contact-card__icon { color: #fff; }
+
+/* =========== Animación inicial: la carretera se corta alrededor del logo para que no se confundan =========== */
+.intro__road {
+  --cut: radial-gradient(ellipse min(62vw, 330px) 235px at 50% 50%, transparent 78%, #000 100%);
+  -webkit-mask-image: var(--cut); mask-image: var(--cut);
+}

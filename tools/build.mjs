@@ -7,7 +7,7 @@ import { writeFileSync, readFileSync, statSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { P } from './icons.mjs';
+import { P, SOCIAL } from './icons.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const WEB = join(ROOT, '..', 'web');
@@ -15,6 +15,7 @@ const OUT = process.env.ALBOR_OUT || WEB;
 const media = JSON.parse(readFileSync(join(ROOT, 'media.json'), 'utf8'));
 const site = JSON.parse(readFileSync(process.env.ALBOR_CONTENT || join(ROOT, '..', 'content', 'site.json'), 'utf8'));
 const ver = f => createHash('md5').update(readFileSync(join(WEB, f))).digest('hex').slice(0, 8); // huella para invalidar caché
+const PREVIEW = process.env.ALBOR_PREVIEW === '1'; // vista previa del panel: marca cada bloque con su apartado
 const DEMO = true; // demo: noindex en todas las páginas
 
 /* ------------------------------------------------------------------ */
@@ -22,6 +23,8 @@ const DEMO = true; // demo: noindex en todas las páginas
 /* ------------------------------------------------------------------ */
 const CO = site.company;
 const wa = (t) => `https://wa.me/${CO.wa}?text=${encodeURIComponent(t)}`;
+const ed = (key) => PREVIEW ? ` data-ed="${key}"` : ''; // «página/apartado» del panel que edita ese bloque
+const plain = (t) => String(t).replace(/<[^>]+>/g, ''); // texto sin etiquetas, para atributos y buscadores
 const mailto = (m, s) => `mailto:${m}?subject=${encodeURIComponent(s)}`;
 
 /* ------------------------------------------------------------------ */
@@ -55,7 +58,8 @@ const img = (name, { cls = '', eager = false, alt, sizes, srcset = true } = {}) 
   const set = [`${m.thumb} ${m.tw}w`, m.mid && `${m.mid} ${m.mw}w`, `${m.full} ${m.w}w`].filter(Boolean).join(', ');
   return `<img ${cls ? `class="${cls}" ` : ''}src="${m.thumb}"${srcset ? ` srcset="${set}" sizes="${sizes || '(max-width: 760px) 92vw, 50vw'}"` : ''} width="${m.tw}" height="${m.th}" alt="${alt ?? m.alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 };
-const video = (cat, file, label) => `<div class="reel"><video data-src="assets/video/${cat}/${file}#t=0.1" muted loop playsinline controls preload="none" aria-label="${label}"></video><span class="reel__label">${label}</span></div>`;
+// Los vídeos se guardan como «carpeta/archivo.mp4».
+const video = (file, label) => `<div class="reel"><video data-src="assets/video/${file}#t=0.1" muted loop playsinline controls preload="none" aria-label="${plain(label)}"></video><span class="reel__label">${label}</span></div>`;
 
 /* ------------------------------------------------------------------ */
 /* Servicios                                                           */
@@ -66,7 +70,10 @@ const SERVICES = site.services;
 /* ------------------------------------------------------------------ */
 /* Plantilla común                                                     */
 /* ------------------------------------------------------------------ */
-const NAV = [...SERVICES.map(s => [s.slug + '.html', s.nav, s.star])];
+// Un servicio oculto no sale en menús ni tarjetas, pero su página sigue existiendo.
+const VISIBLE = SERVICES.filter(s => !s.hidden);
+const T = site.serviceTexts;
+const NAV = [...VISIBLE.map(s => [s.slug + '.html', s.nav, s.star])];
 
 function layout({ file, title, desc, body, intro = '', bodyClass = '' }) {
   const current = (href) => href === file ? ' aria-current="page"' : '';
@@ -76,12 +83,12 @@ function layout({ file, title, desc, body, intro = '', bodyClass = '' }) {
 <meta charset="utf-8">
 <script>document.documentElement.className = 'js';try{if(localStorage.getItem('albor-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
-<meta name="description" content="${desc}">
+<title>${plain(title)}</title>
+<meta name="description" content="${plain(desc)}">
 ${DEMO ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta name="theme-color" content="#002050">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${desc}">
+<meta property="og:title" content="${plain(title)}">
+<meta property="og:description" content="${plain(desc)}">
 <meta property="og:image" content="assets/graficos/og-albor.jpg">
 <meta property="og:locale" content="es_ES">
 <link rel="icon" href="assets/logo/favicon.ico" sizes="any">
@@ -93,31 +100,30 @@ ${DEMO ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta name="t
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/styles.css?v=${ver('css/styles.css')}">
 <script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'ALBOR 2026', legalName: CO.legal, taxID: CO.nif,
+    '@context': 'https://schema.org', '@type': 'Organization', name: 'ALBOR 2026', legalName: CO.legal, taxID: CO.nif,
     telephone: CO.tel, email: CO.mail, image: 'assets/graficos/og-albor.jpg', logo: 'assets/logo/logo-albor.webp',
-    address: { '@type': 'PostalAddress', streetAddress: CO.street, postalCode: CO.cp, addressLocality: CO.city, addressRegion: CO.province, addressCountry: 'ES' },
-    areaServed: 'ES', makesOffer: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title } })),
+    areaServed: 'ES', makesOffer: VISIBLE.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title } })),
   })}</script>
 <script defer src="js/main.js?v=${ver('js/main.js')}"></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#main">Saltar al contenido</a>
 ${intro}
-<div class="topbar">
+<div class="topbar"${ed('header/topbar')}>
   <div class="container">
-    <span>Base en ${CO.city} (Toledo) · Obras en toda España, según encargo</span>
+    <span>${site.header.topbar}</span>
     <div class="topbar__links">
       <a href="tel:${CO.tel}">${icon('phone')} ${CO.phone}</a>
       <a href="mailto:${CO.mail}">${icon('mail')} ${CO.mail}</a>
     </div>
   </div>
 </div>
-<header class="header">
+<header class="header"${ed('header/menu')}>
   <div class="container">
     <a class="brand" href="index.html" aria-label="ALBOR 2026, inicio"><img id="brand-logo" src="assets/logo/logo-albor-transparente.webp" data-dark="assets/logo/logo-albor-blanco.webp" width="577" height="463" alt="ALBOR 2026 · Transportes, servicios, soluciones"><script>if(document.documentElement.dataset.theme==='dark'){var l=document.getElementById('brand-logo');l.dataset.light=l.getAttribute('src');l.src=l.dataset.dark}</script></a>
     <nav class="nav" id="nav" aria-label="Principal">
       ${NAV.map(([h, l, star]) => `<a href="${h}"${current(h)}${star ? ' class="nav__star"' : ''}>${l}</a>`).join('\n      ')}
-      <a class="btn btn--primary" href="contacto.html"${current('contacto.html')}>Pide presupuesto</a>
+      <a class="btn btn--primary" href="contacto.html"${current('contacto.html')}>${site.header.button}</a>
     </nav>
     <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Modo oscuro">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
     <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">${icon('menu')}</button>
@@ -127,10 +133,10 @@ ${intro}
 ${body}
 </main>
 ${footer()}
-<a class="wa-float" href="${wa('Hola, me gustaría pedir presupuesto.')}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">${waIcon}</a>
+<a class="wa-float" href="${wa(site.header.message)}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">${waIcon}</a>
 <div class="mobile-bar"><div class="container">
   <a href="tel:${CO.tel}">${icon('phone')}Llamar</a>
-  <a class="wa" href="${wa('Hola, me gustaría pedir presupuesto.')}" target="_blank" rel="noopener">${waIcon}WhatsApp</a>
+  <a class="wa" href="${wa(site.header.message)}" target="_blank" rel="noopener">${waIcon}WhatsApp</a>
   <a href="mailto:${CO.mail}">${icon('mail')}Email</a>
 </div></div>
 ${cookieBanner()}
@@ -140,36 +146,37 @@ ${cookieBanner()}
 }
 
 function footer() {
+  const f = site.footer, social = f.social.filter(x => x[1]); // una red sin dirección todavía no se muestra
+  const ext = (u) => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
   return `<footer class="footer">
   <div class="container">
     <div class="footer__grid">
-      <div>
+      <div${ed('footer/marca')}>
         <img class="footer__logo" src="assets/logo/logo-albor-blanco.webp" width="577" height="463" alt="ALBOR 2026" loading="lazy">
-        <p>Derribos, excavaciones, transportes, gestión de residuos y vaciados. Con base en Toledo y obras en toda España según encargo.</p>
-        <p class="footer__motto">Calidad · Seguridad · Entorno</p>
+        <p>${f.text}</p>
+        <p class="footer__motto">${f.motto}</p>${social.length ? `
+        <p class="footer__social-title">${f.socialTitle}</p>
+        <div class="footer__social">${social.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${SOCIAL[n]}">${icon(n)}</a>`).join('')}</div>` : ''}
       </div>
-      <div>
-        <h2 class="footer__title">Servicios</h2>
-        <ul>${SERVICES.map(s => `<li><a href="${s.slug}.html">${s.title}</a></li>`).join('')}</ul>
+      <div${ed('footer/servicios')}>
+        <h2 class="footer__title">${f.servicesTitle}</h2>
+        <ul>${VISIBLE.map(s => `<li><a href="${s.slug}.html">${s.title}</a></li>`).join('')}</ul>
       </div>
-      <div>
-        <h2 class="footer__title">Empresa</h2>
-        <ul>
-          <li><a href="contacto.html">Contacto y cobertura</a></li>
-          <li><a href="guia-estilo.html">Guía de estilo (demo)</a></li>
-        </ul>
+      <div${ed('footer/enlaces')}>
+        <h2 class="footer__title">${f.linksTitle}</h2>
+        <ul>${f.links.map(([t, u]) => `<li><a href="${u}"${ext(u)}>${t}</a></li>`).join('')}</ul>
       </div>
-      <div>
-        <h2 class="footer__title">Contacto</h2>
+      <div${ed('footer/contacto')}>
+        <h2 class="footer__title">${f.contactTitle}</h2>
         <ul>
           <li><a href="tel:${CO.tel}">${CO.phone}</a></li>
           <li><a href="mailto:${CO.mail}">${CO.mail}</a></li>
-          <li><a href="mailto:${CO.mailT}">${CO.mailT}</a></li>
-          <li>${CO.street}<br>${CO.cp} ${CO.city} (${CO.province})</li>
+          <li><a href="mailto:${CO.mailT}">${CO.mailT}</a></li>${f.zone ? `
+          <li>${f.zone}</li>` : ''}
         </ul>
       </div>
     </div>
-    <div class="footer__legal">
+    <div class="footer__legal"${ed('company/legal')}>
       <span>© <span id="year">2026</span> ${CO.legal} · NIF ${CO.nif}</span>
       <nav aria-label="Legal">
         <a href="aviso-legal.html">Aviso legal</a>
@@ -200,7 +207,7 @@ function cookieBanner() {
 }
 
 /* Bloques reutilizables */
-const ctaBlock = (msg = 'Hola, me gustaría pedir presupuesto.', mail = CO.mail) => `<section class="section">
+const ctaBlock = (msg = site.header.message, mail = CO.mail) => `<section class="section"${ed('cta/texto')}>
   <div class="container">
     <div class="cta reveal">
       <div>
@@ -217,7 +224,7 @@ const ctaBlock = (msg = 'Hola, me gustaría pedir presupuesto.', mail = CO.mail)
 </section>`;
 
 const STEPS = site.steps.items;
-const stepsBlock = (dark = false) => `<section class="section ${dark ? 'section--dark' : 'section--grey'}">
+const stepsBlock = (dark = false) => `<section class="section ${dark ? 'section--dark' : 'section--grey'}"${ed('home/steps')}>
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">${site.steps.eyebrow}</span>
@@ -244,14 +251,14 @@ const radar = () => `<div class="radar" aria-hidden="true" data-pause-offscreen>
   </svg>
 </div>`;
 
-const coverageBlock = () => `<section class="section section--dark">
+const coverageBlock = () => `<section class="section section--dark"${ed('home/coverage')}>
   <div class="container coverage">
     <div class="reveal">
       <span class="eyebrow">${site.coverage.eyebrow}</span>
       <h2>${site.coverage.title}</h2>
       <p class="lead">${COVER_TEXT}</p>
       <div class="chips">${site.coverage.zones.map(z => `<span class="chip">${z}</span>`).join('')}</div>
-      <a class="btn btn--wa" href="${wa('Hola, ¿trabajáis en mi zona? La obra está en: ')}" target="_blank" rel="noopener">${waIcon} ${site.coverage.button}</a>
+      <a class="btn btn--wa" href="${wa(site.coverage.message)}" target="_blank" rel="noopener">${waIcon} ${site.coverage.button}</a>
     </div>
     <div class="reveal" style="--d:.15s;color:#fff">${radar()}</div>
   </div>
@@ -286,18 +293,19 @@ function home() {
   const words = (s, accent = []) => s.split(' ').map((w, i) => `<span class="w${accent.includes(i) ? ' accent' : ''}" style="--i:${i}">${w}</span>`).join(' ');
   const h = site.home;
   const ring = h.ring.map((n, i) => `<div class="ring__item" style="--a:${i * 45}deg;--r:118%"><div class="ring__disc">${img(n, { alt: '', sizes: '200px', eager: i < 2 })}</div></div>`).join('\n        ');
-  const star = SERVICES[0];
+  const star = SERVICES.find(s => s.star) || SERVICES[0];
+  const show = h.show;
   const mq = h.gallery.photos.map(n => `<div class="marquee__item">${img(n, { srcset: false })}</div>`).join('');
 
   const body = `
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" aria-labelledby="hero-title"${ed('home/hero')}>
   <div class="container">
     <div>
       <span class="eyebrow hero__fade" style="--d:.1s">${h.eyebrow}</span>
       <h1 id="hero-title">${words(h.title, h.accent)}</h1>
       <p class="lead hero__fade">${h.lead}</p>
       <div class="btn-row hero__fade" style="--d:1.25s">
-        <a class="btn btn--wa" href="${wa('Hola, me gustaría pedir presupuesto.')}" target="_blank" rel="noopener">${waIcon} ${h.ctaPrimary}</a>
+        <a class="btn btn--wa" href="${wa(site.header.message)}" target="_blank" rel="noopener">${waIcon} ${h.ctaPrimary}</a>
         <a class="btn btn--ghost" href="#servicios">${h.ctaSecondary} ${icon('arrow')}</a>
       </div>
       <p class="hero__note hero__fade" style="--d:1.4s">${icon('lock')} ${h.note}</p>
@@ -313,13 +321,13 @@ function home() {
   </div>
 </section>
 
-<section class="perks" aria-label="Por qué ALBOR">
+${show.perks ? `<section class="perks" aria-label="Por qué ALBOR"${ed('home/perks')}>
   <div class="container">
     ${h.perks.map(([ic, a, z]) => `<div class="perk"><div class="perk__icon">${icon(ic)}</div><div><strong>${a}</strong><span>${z}</span></div></div>`).join('\n    ')}
   </div>
-</section>
+</section>` : ''}
 
-<section class="section" id="servicios">
+${show.services ? `<section class="section" id="servicios"${ed('home/services')}>
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">${h.servicesHead.eyebrow}</span>
@@ -327,36 +335,36 @@ function home() {
       <p class="lead">${h.servicesHead.lead}</p>
     </div>
     <div class="services">
-      ${SERVICES.map((s, i) => `<a class="svc reveal${s.star ? ' svc--star' : ''}" style="--d:${(i % 3) * 0.08}s" href="${s.slug}.html">
+      ${VISIBLE.map((s, i) => `<a class="svc reveal${s.star ? ' svc--star' : ''}" style="--d:${(i % 3) * 0.08}s" href="${s.slug}.html">
         ${img(s.card, { sizes: s.star ? '(max-width:760px) 92vw, 66vw' : '(max-width:760px) 92vw, 33vw', alt: '' })}
-        ${s.star ? '<span class="svc__tag">Servicio principal</span>' : ''}
+        ${s.star ? `<span class="svc__tag">${h.servicesHead.tag}</span>` : ''}
         <h3>${s.title}</h3>
         <p>${s.short}</p>
-        <span class="svc__more">Ver servicio ${icon('arrow')}</span>
+        <span class="svc__more">${h.servicesHead.more} ${icon('arrow')}</span>
       </a>`).join('\n      ')}
     </div>
   </div>
-</section>
+</section>` : ''}
 
-<section class="section section--grey">
+${show.star ? `<section class="section section--grey"${ed('home/star')}>
   <div class="container split">
     <div class="media-stack reveal">
       <div class="media-stack__main">${img(h.star.image, { sizes: '(max-width:760px) 92vw, 50vw' })}</div>
-      <div class="media-stack__float"><video data-src="assets/video/derribos-demoliciones/derribo-vivienda-excavadora-01.mp4#t=0.1" muted loop playsinline preload="none" aria-label="Vídeo de un derribo de vivienda"></video></div>
+      ${h.star.video ? `<div class="media-stack__float"><video data-src="assets/video/${h.star.video}#t=0.1" muted loop playsinline preload="none" aria-label="Vídeo: ${plain(h.star.title)}"></video></div>` : ''}
     </div>
     <div class="reveal" style="--d:.1s">
       <span class="eyebrow">${h.star.eyebrow}</span>
       <h2>${h.star.title}</h2>
-      <p class="lead">${star.lead}</p>
-      <ul class="checklist checklist--cols">${star.includes.slice(0, 6).map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>
+      <p class="lead">${h.star.lead}</p>
+      <ul class="checklist checklist--cols">${h.star.list.map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>
       <a class="btn btn--primary" href="${star.slug}.html">${h.star.button} ${icon('arrow')}</a>
     </div>
   </div>
-</section>
+</section>` : ''}
 
-${stepsBlock(false)}
+${show.steps ? stepsBlock(false) : ''}
 
-<section class="section">
+${show.gallery ? `<section class="section"${ed('home/gallery')}>
   <div class="container">
     <div class="section-head section-head--center reveal">
       <span class="eyebrow">${h.gallery.eyebrow}</span>
@@ -365,13 +373,12 @@ ${stepsBlock(false)}
     </div>
   </div>
   <div class="marquee reveal" data-pause-offscreen><div class="marquee__track">${mq}${mq.replace(/alt="[^"]*"/g, 'alt=""')}</div></div>
-</section>
+</section>` : ''}
 
-${coverageBlock()}
-${ctaBlock()}`;
+${show.coverage ? coverageBlock() : ''}
+${show.cta ? ctaBlock() : ''}`;
   return layout({
-    file: 'index.html', title: 'ALBOR 2026 · Derribos, demoliciones y transportes en Toledo',
-    desc: 'Derribos y demoliciones, excavaciones, transportes, gestión de residuos y vaciados. Base en Toledo, obras en toda España según encargo. Presupuesto sin compromiso.',
+    file: 'index.html', title: h.seo.title, desc: h.seo.desc,
     body, intro: introOverlay(), bodyClass: 'home',
   });
 }
@@ -392,7 +399,7 @@ const fmt = (n) => +n.toFixed(2);
 //  - Transportes: mapa con la ruta de la base a la obra; el camión llega y la cámara entra en la foto.
 //  - Residuos: el material se separa por tipos y queda resumido en un gráfico de barras.
 //  - Vaciados: panel de seguimiento que detecta los enseres y los marca como retirados.
-//  - Limpiezas: una pasada de limpieza convierte el «antes» en el «después».
+//  - Otras soluciones: una pasada de limpieza convierte el «antes» en el «después».
 const frameAr = (s) => fmt(IMG[s.hero].w / IMG[s.hero].h);
 const fxWrap = (kind, inner) => `<div class="hfx fx-${kind}" aria-hidden="true" data-pause-offscreen>
     ${inner}
@@ -405,7 +412,7 @@ const fxData = (s, kind) => ({ ...FX_DEFAULTS[kind](s), ...(s.fxData?.[kind] || 
 const FX_DEFAULTS = {
   seq: (s) => ({ shots: [s.photos[0] || s.hero, s.photos[1] || s.card || s.hero], mv: ['inl', 'up'], in: 'r', out: 'b', chap: ['La obra', 'El análisis', s.nav] }),
   depth: () => ({ label: 'Cota ±0,00', unit: 'metros', title: 'Profundidad', vals: ['0,0', '-0,9', '-1,8', '-2,7', '-3,5'] }),
-  route: () => ({ from: 'BASE · MOCEJÓN', to: 'OBRA', chip: 'Base → obra', chipStrong: 'Carga entregada' }),
+  route: () => ({ from: 'TOLEDO', to: 'OBRA', chip: 'Carga → obra', chipStrong: 'Carga entregada' }),
   sort: () => ({ title: 'Separación por material', materials: [['Madera', '#b08a5a', .78], ['Metal', '#8da2b8', .46], ['Plástico', '#e0bd45', .9], ['Inertes', '#9c9486', .62], ['Papel', '#5f8fd0', .38]] }),
   hud: () => ({ done: 'Retirado', boxes: [], cards: [] }),
   clean: () => ({ before: 'Antes', after: 'Después' }),
@@ -510,7 +517,8 @@ const lightbox = () => `<div class="lightbox" id="lightbox" role="dialog" aria-m
 </div>`;
 
 function servicePage(s) {
-  const others = SERVICES.filter(o => o !== s);
+  const others = VISIBLE.filter(o => o !== s);
+  const e = (id) => ed(`${s.slug}/${id}`);
   // Fondos alternos (blanco / gris) para que las secciones se distingan sin repetir.
   let alt = false; const bg = () => (alt = !alt) ? '' : ' section--grey';
   const sAbout = bg(), sFeat = bg();
@@ -520,7 +528,7 @@ function servicePage(s) {
   const heroCls = ['page-hero', 'page-hero--fx', `page-hero--${s.slug}`, d.align && d.align !== 'left' ? `page-hero--${d.align}` : ''].filter(Boolean).join(' ');
   const heroVars = [(d.focusX ?? 50) !== 50 && `--fx-x:${d.focusX}%`, (d.focusY ?? 50) !== 50 && `--fx-y:${d.focusY}%`, (d.shade ?? 100) !== 100 && `--shade:${fmt(d.shade / 100)}`].filter(Boolean).join(';');
   const body = `
-<section class="${heroCls}"${heroVars ? ` style="${heroVars}"` : ''}>
+<section class="${heroCls}"${heroVars ? ` style="${heroVars}"` : ''}${e('hero')}>
   ${img(s.hero, { cls: 'page-hero__bg', eager: true, alt: '', sizes: '(max-width:760px) 380px, 100vw' })}
   ${heroFx(s)}
   <button class="motion-btn" type="button" data-motion-toggle aria-pressed="false">${icon('pause')}<span>Pausar animación</span></button>
@@ -530,24 +538,23 @@ function servicePage(s) {
     <h1>${s.title}</h1>
     <p class="lead">${s.lead}</p>
     <div class="btn-row" style="margin-top:2rem">
-      <a class="btn btn--wa" href="${wa(s.msg)}" target="_blank" rel="noopener">${waIcon} Pedir presupuesto</a>
+      <a class="btn btn--wa" href="${wa(s.msg)}" target="_blank" rel="noopener">${waIcon} ${T.heroButton}</a>
       <a class="btn btn--outline-light" href="tel:${CO.tel}">${icon('phone')} ${CO.phone}</a>
     </div>
   </div>
 </section>
 <nav class="subnav" aria-label="En esta página">
   <div class="container">
-    <a href="#que-hacemos">Qué hacemos</a><a href="#incluye">Qué incluye</a><a href="#proceso">Proceso</a>${s.photos.length ? '<a href="#galeria">Galería</a>' : ''}${s.videos.length ? '<a href="#videos">Vídeos</a>' : ''}<a href="#preguntas">Preguntas</a>
+    <a href="#que-hacemos">${T.aboutEyebrow}</a><a href="#incluye">${T.includesEyebrow}</a><a href="#proceso">Proceso</a>${s.photos.length ? '<a href="#galeria">Galería</a>' : ''}${s.videos.length ? '<a href="#videos">Vídeos</a>' : ''}<a href="#preguntas">Preguntas</a>
   </div>
 </nav>
-${s.pending ? `<div class="container" style="margin-top:2rem"><p class="dev-note"><strong>Nota de la demo:</strong> este servicio aparece en los carteles, pero en la reunión no se confirmó. Hay que verificarlo con el cliente antes de publicarlo.</p></div>` : ''}
-<section class="section${sAbout}" id="que-hacemos">
+<section class="section${sAbout}" id="que-hacemos"${e('about')}>
   <div class="container split split--about${d.aboutSide === 'left' ? ' split--reverse' : ''}">
     <div class="reveal">
-      <span class="eyebrow">Qué hacemos</span>
+      <span class="eyebrow">${T.aboutEyebrow}</span>
       <h2>${s.aboutTitle}</h2>
       ${s.about.map(p => `<p class="about__p">${p}</p>`).join('\n      ')}
-      <h3 class="mini-title">Para quién</h3>
+      <h3 class="mini-title">${T.forWhoTitle}</h3>
       <ul class="chips">${s.forWho.map(t => `<li>${t}</li>`).join('')}</ul>
     </div>
     <figure class="about__media reveal" style="--d:.1s">
@@ -556,59 +563,59 @@ ${s.pending ? `<div class="container" style="margin-top:2rem"><p class="dev-note
     </figure>
   </div>
 </section>
-<section class="section${sFeat}" id="incluye">
+<section class="section${sFeat}" id="incluye"${e('includes')}>
   <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Qué incluye</span><h2>Todo el servicio, con un solo equipo</h2></div>
+    <div class="section-head reveal"><span class="eyebrow">${T.includesEyebrow}</span><h2>${T.includesTitle}</h2></div>
     <div class="features">${s.features.map(([ic, t, d], i) => `
       <article class="feature reveal" style="--d:${(i % 3) * 0.06}s"><div class="feature__icon">${icon(ic)}</div><h3>${t}</h3><p>${d}</p></article>`).join('')}
     </div>
-    <p class="features__cta reveal"><a class="btn btn--primary" href="contacto.html?servicio=${encodeURIComponent(s.title)}">Preparar mi consulta ${icon('arrow')}</a></p>
+    <p class="features__cta reveal"><a class="btn btn--primary" href="contacto.html?servicio=${encodeURIComponent(s.title)}">${T.includesButton} ${icon('arrow')}</a></p>
   </div>
 </section>
-<section class="section section--dark" id="proceso">
+<section class="section section--dark" id="proceso"${e('process')}>
   <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Cómo trabajamos</span><h2>Así es un encargo de ${s.nav.toLowerCase()}</h2></div>
+    <div class="section-head reveal"><span class="eyebrow">${T.processEyebrow}</span><h2>${s.processTitle}</h2></div>
     <ol class="process">${s.process.map(([t, d], i) => `<li class="reveal" style="--d:${i * 0.06}s"><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
   </div>
 </section>
-${s.photos.length ? `<section class="section${sGallery}" id="galeria">
+${s.photos.length ? `<section class="section${sGallery}" id="galeria"${e('gallery')}>
   <div class="container">
     <div class="section-head section-head--row reveal">
-      <div><span class="eyebrow">Galería</span><h2>Trabajos de ${s.nav.toLowerCase()}</h2></div>
-      <p>Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.</p>
+      <div><span class="eyebrow">${T.galleryEyebrow}</span><h2>${s.galleryTitle}</h2></div>
+      <p>${s.galleryText}</p>
     </div>
     ${photoGrid(s.photos)}
   </div>
-</section>` : `<div class="container" style="margin-block:3rem"><p class="dev-note"><strong>Galería pendiente:</strong> faltan fotos reales de limpiezas y desbroces (mejor en pares de antes y después). Las imágenes de los carteles no se usan porque no son trabajos reales.</p></div>`}
-${s.videos.length ? `<section class="section${sVideos}" id="videos">
+</section>` : DEMO ? `<div class="container" style="margin-block:3rem"${e('gallery')}><p class="dev-note"><strong>Galería pendiente:</strong> faltan fotos reales de este servicio (mejor en pares de antes y después).</p></div>` : ''}
+${s.videos.length ? `<section class="section${sVideos}" id="videos"${e('videos')}>
   <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">En obra</span><h2>Así trabajamos</h2></div>
+    <div class="section-head reveal"><span class="eyebrow">${T.videosEyebrow}</span><h2>${T.videosTitle}</h2></div>
     <div class="reels" style="--n:${s.videos.length}">${s.videos.map(v => video(...v)).join('')}</div>
   </div>
 </section>` : ''}
-<section class="section${sFaq}" id="preguntas">
+<section class="section${sFaq}" id="preguntas"${e('faq')}>
   <div class="container split split--faq">
     <div class="reveal">
-      <span class="eyebrow">Preguntas frecuentes</span>
-      <h2>Lo que más nos preguntan</h2>
-      <p class="lead">¿Tienes otra duda? Escríbenos y te respondemos directamente.</p>
-      <a class="btn btn--wa" href="${wa(s.msg)}" target="_blank" rel="noopener">${waIcon} Preguntar por WhatsApp</a>
+      <span class="eyebrow">${T.faqEyebrow}</span>
+      <h2>${T.faqTitle}</h2>
+      <p class="lead">${T.faqText}</p>
+      <a class="btn btn--wa" href="${wa(s.msg)}" target="_blank" rel="noopener">${waIcon} ${T.faqButton}</a>
     </div>
     <div class="faq reveal" style="--d:.1s">${s.faq.map(([q, a], i) => `
       <details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}
     </div>
   </div>
 </section>
-<section class="section${sOthers}">
+<section class="section${sOthers}"${ed('serviceTexts/otros')}>
   <div class="container">
-    <div class="section-head reveal"><span class="eyebrow">Otros servicios</span><h2>También podemos ayudarte con</h2></div>
-    <div class="services">${others.slice(0, 3).map(o => `<a class="svc reveal" href="${o.slug}.html">${img(o.card, { alt: '', sizes: '(max-width:760px) 92vw, 33vw' })}<h3>${o.title}</h3><p>${o.short}</p><span class="svc__more">Ver servicio ${icon('arrow')}</span></a>`).join('')}</div>
+    <div class="section-head reveal"><span class="eyebrow">${T.othersEyebrow}</span><h2>${T.othersTitle}</h2></div>
+    <div class="services">${others.slice(0, 3).map(o => `<a class="svc reveal" href="${o.slug}.html">${img(o.card, { alt: '', sizes: '(max-width:760px) 92vw, 33vw' })}<h3>${o.title}</h3><p>${o.short}</p><span class="svc__more">${site.home.servicesHead.more} ${icon('arrow')}</span></a>`).join('')}</div>
   </div>
 </section>
 ${ctaBlock(s.msg, s.mail || CO.mail)}
 ${s.photos.length ? lightbox() : ''}`;
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) };
-  return layout({ file: s.slug + '.html', title: `${s.title} en Toledo · ALBOR 2026`, desc: `${s.short} Base en Toledo, obras en toda España según encargo.`,
+  return layout({ file: s.slug + '.html', title: s.seo.title, desc: s.seo.desc,
     body: body + `\n<script type="application/ld+json">${JSON.stringify(faqLd)}</script>` });
 }
 
@@ -616,35 +623,35 @@ ${s.photos.length ? lightbox() : ''}`;
 /* Contacto                                                            */
 /* ------------------------------------------------------------------ */
 function contacto() {
-  const mapsQ = encodeURIComponent(`${CO.street}, ${CO.cp} ${CO.city}, ${CO.province}`);
+  const p = site.contactPage;
   const body = `
-<section class="page-hero page-hero--plain">
+<section class="page-hero page-hero--plain"${ed('contact/hero')}>
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Inicio</a> / Contacto</div>
-    <span class="eyebrow">Contacto</span>
-    <h1>Cuéntanos tu obra</h1>
-    <p class="lead">Habla directamente con nosotros. No usamos formularios que guarden tus datos: tú eliges el canal desde tu propio dispositivo.</p>
+    <span class="eyebrow">${p.eyebrow}</span>
+    <h1>${p.title}</h1>
+    <p class="lead">${p.lead}</p>
   </div>
 </section>
 <section class="section">
   <div class="container contact-grid">
     <div>
-      <div class="contact-cards">
-        <a class="contact-card" href="${wa('Hola, me gustaría pedir presupuesto.')}" target="_blank" rel="noopener"><span class="contact-card__icon contact-card__icon--wa">${waIcon}</span><span><strong>WhatsApp</strong><span>${CO.phone} · respuesta directa</span></span></a>
-        <a class="contact-card" href="tel:${CO.tel}"><span class="contact-card__icon">${icon('phone')}</span><span><strong>Teléfono</strong><span>${CO.phone} · ${CO.contact}</span></span></a>
-        <a class="contact-card" href="${mailto(CO.mail, 'Solicitud de presupuesto')}"><span class="contact-card__icon">${icon('mail')}</span><span><strong>Servicios</strong><span>${CO.mail}</span></span></a>
-        <a class="contact-card" href="${mailto(CO.mailT, 'Consulta de transporte')}"><span class="contact-card__icon">${icon('truck')}</span><span><strong>Transportes</strong><span>${CO.mailT}</span></span></a>
-        <a class="contact-card" href="https://www.google.com/maps/search/?api=1&query=${mapsQ}" target="_blank" rel="noopener"><span class="contact-card__icon">${icon('pin')}</span><span><strong>Sede</strong><span>${CO.street}, ${CO.cp} ${CO.city} (${CO.province}) · Abrir en Google Maps</span></span></a>
+      <div class="contact-cards"${ed('contact/cards')}>
+        <a class="contact-card" href="${wa(site.header.message)}" target="_blank" rel="noopener"><span class="contact-card__icon contact-card__icon--wa">${waIcon}</span><span><strong>${p.waTitle}</strong><span>${CO.phone}${p.waText ? ` · ${p.waText}` : ''}</span></span></a>
+        <a class="contact-card" href="tel:${CO.tel}"><span class="contact-card__icon">${icon('phone')}</span><span><strong>${p.phoneTitle}</strong><span>${CO.phone} · ${CO.contact}</span></span></a>
+        <a class="contact-card" href="${mailto(CO.mail, 'Solicitud de presupuesto')}"><span class="contact-card__icon">${icon('mail')}</span><span><strong>${p.mailTitle}</strong><span>${CO.mail}</span></span></a>
+        <a class="contact-card" href="${mailto(CO.mailT, 'Consulta de transporte')}"><span class="contact-card__icon">${icon('truck')}</span><span><strong>${p.mailTTitle}</strong><span>${CO.mailT}</span></span></a>
+        <div class="contact-card contact-card--static"><span class="contact-card__icon">${icon('pin')}</span><span><strong>${p.zoneTitle}</strong><span>${p.zoneText}</span></span></div>
       </div>
-      <h2 style="margin-top:3rem;font-size:2rem">Cobertura</h2>
-      <p>${COVER_TEXT}</p>
+      <h2 style="margin-top:3rem;font-size:2rem">${p.coverageTitle}</h2>
+      <p${ed('home/coverage')}>${COVER_TEXT}</p>
     </div>
-    <form class="assistant" id="assistant" method="dialog" novalidate>
-      <span class="eyebrow">Asistente de consulta</span>
-      <h2>Prepara tu mensaje en 1 minuto</h2>
+    <form class="assistant" id="assistant" method="dialog" novalidate${ed('contact/form')}>
+      <span class="eyebrow">${p.formEyebrow}</span>
+      <h2>${p.formTitle}</h2>
       <p>Rellena lo que sepas y elige cómo enviarlo. El mensaje se monta en tu navegador y se abre en WhatsApp o en tu correo; <strong>esta web no recibe ni guarda nada</strong>.</p>
       <div class="field"><label for="f-servicio">Servicio</label>
-        <select id="f-servicio" name="servicio">${SERVICES.map(s => `<option>${s.title}</option>`).join('')}<option>Otro / varios servicios</option></select></div>
+        <select id="f-servicio" name="servicio">${VISIBLE.map(s => `<option>${s.title}</option>`).join('')}<option>Otro / varios servicios</option></select></div>
       <div class="field-row">
         <div class="field"><label for="f-municipio">Localidad de la obra</label><input id="f-municipio" name="municipio" placeholder="Ej.: Toledo"></div>
         <div class="field"><label for="f-inmueble">Tipo de inmueble o terreno</label>
@@ -663,7 +670,7 @@ function contacto() {
     </form>
   </div>
 </section>`;
-  return layout({ file: 'contacto.html', title: 'Contacto y presupuesto · ALBOR 2026', desc: 'Pide presupuesto sin compromiso por WhatsApp, teléfono o email. ALBOR 2026, Mocejón (Toledo).', body });
+  return layout({ file: 'contacto.html', title: p.seo.title, desc: p.seo.desc, body });
 }
 
 /* ------------------------------------------------------------------ */
@@ -759,7 +766,7 @@ function guia() {
     <li>${icon('check')}<span><strong>Derribos y demoliciones es el servicio estrella:</strong> primero en el menú, ocupa el hero, tiene la tarjeta grande y más fotos en carruseles.</span></li>
     <li>${icon('check')}<span><strong>Sin formularios que guarden datos (RGPD):</strong> solo WhatsApp, teléfono y email desde el dispositivo del cliente.</span></li>
     <li>${icon('check')}<span><strong>Una página por servicio:</strong> nada de scroll infinito. Mejor para el SEO y para crecer.</span></li>
-    <li>${icon('check')}<span><strong>Cobertura:</strong> "Con base en Toledo, trabajamos en toda España según el encargo". Nunca "cobertura nacional garantizada".</span></li>
+    <li>${icon('check')}<span><strong>Cobertura:</strong> "Nuestra zona principal es Toledo y trabajamos en toda España, según encargo". No se presenta ninguna dirección como sede visitable. Nunca "cobertura nacional garantizada".</span></li>
     <li>${icon('check')}<span><strong>Sin cifras inventadas:</strong> no hay años de experiencia, número de obras ni testimonios hasta tener datos reales.</span></li>
     <li>${icon('check')}<span><strong>No se vende maquinaria</strong> ni stock: solo servicios.</span></li>
     <li>${icon('check')}<span><strong>Solo fotos reales.</strong> Las de los carteles (IA o banco de imágenes) y las que llevan rótulos de terceros no se publican.</span></li>

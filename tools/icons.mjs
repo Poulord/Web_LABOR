@@ -31,4 +31,13 @@ export const P = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  // Redes sociales
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
+  facebook: '<path d="M14 21v-8h3l.5-3.5H14V7.5c0-1.1.4-1.9 2-1.9h1.7V2.6A20 20 0 0 0 15.2 2.4C12.6 2.4 10.5 4 10.5 7v2.5H7.5V13h3v8"/>',
+  linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 11v5.5M8 7.8h.01M11.5 16.5V11M11.5 13.5c0-3.2 5-3.2 5 0v3"/>',
+  tiktok: '<path d="M14 3v11.5a4 4 0 1 1-4-4M14 3c.3 2.8 2.2 4.7 5 5"/>',
+  youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5z"/>',
 };
+
+// Redes que se pueden enlazar desde el pie (nombre del icono → nombre visible).
+export const SOCIAL = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', tiktok: 'TikTok', youtube: 'YouTube' };
