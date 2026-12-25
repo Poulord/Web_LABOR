@@ -131,6 +131,7 @@ Vienen de [docs/01_Requisitos_Web_ALBOR.md](docs/01_Requisitos_Web_ALBOR.md):
 
 ## 7. Estructura
 
-- Los `.html` de `web/` **se generan**: no se editan a mano. El contenido está en [tools/build.mjs](tools/build.mjs).
+- Los `.html` de `web/` **se generan**: no se editan a mano. El contenido está en [content/site.json](content/site.json) y las plantillas en [tools/build.mjs](tools/build.mjs).
+- El panel de administración (`server/`, `admin/`) edita `content/site.json`. La carpeta `data/` (cuentas, borrador, historial) no se versiona. Ver [docs/03_Panel_Admin.md](docs/03_Panel_Admin.md).
 - Los estilos están en `web/css/styles.css` y el comportamiento en `web/js/main.js`.
 - Los originales pesados (`_originales/`) no se versionan.

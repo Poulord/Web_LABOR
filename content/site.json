@@ -1,0 +1,1139 @@
+{
+ "company": {
+  "brand": "ALBOR 2026",
+  "legal": "Transportes Albor 2026, S.L.U.",
+  "nif": "B88762893",
+  "street": "Calle El Olmo, 28",
+  "cp": "45270",
+  "city": "Mocejón",
+  "province": "Toledo",
+  "registry": "Registro Mercantil de Toledo, hoja TO-50533",
+  "phone": "+34 650 608 786",
+  "tel": "+34650608786",
+  "wa": "34650608786",
+  "mail": "servicios@albor2026.com",
+  "mailT": "transportes@albor2026.com",
+  "contact": "Borja Esteban"
+ },
+ "home": {
+  "eyebrow": "Derribos · Excavaciones · Transportes",
+  "title": "Derribamos, excavamos y transportamos con seguridad.",
+  "accent": [
+   3,
+   5
+  ],
+  "lead": "Empresa de demoliciones en Toledo. Derribos, movimiento de tierras, transporte, gestión de residuos y vaciados, con presupuesto claro y sin compromiso.",
+  "ctaPrimary": "Pide presupuesto",
+  "ctaSecondary": "Ver servicios",
+  "note": "Sin formularios: hablas directamente con nosotros por WhatsApp, teléfono o email.",
+  "ring": [
+   "derribo-vivienda-excavadora-01",
+   "carga-banera-excavadora-02",
+   "demolicion-nave-industrial-06",
+   "excavadora-explanada-01",
+   "derribo-vivienda-casco-urbano-03",
+   "vaciado-local-comercial-02",
+   "derribo-entre-medianeras-carga-04",
+   "descarga-basculante-04"
+  ],
+  "perks": [
+   [
+    "shield",
+    "Seguridad",
+    "garantizada"
+   ],
+   [
+    "clock",
+    "Puntualidad",
+    "y compromiso"
+   ],
+   [
+    "doc",
+    "Presupuesto",
+    "sin compromiso"
+   ],
+   [
+    "route",
+    "Toledo y provincia",
+    "y resto de España"
+   ]
+  ],
+  "servicesHead": {
+   "eyebrow": "Servicios",
+   "title": "Todo lo que tu obra necesita, de principio a fin",
+   "lead": "Un solo equipo para derribar, excavar, transportar, retirar residuos y dejar el espacio listo.",
+   "tag": "Servicio principal",
+   "more": "Ver servicio"
+  },
+  "star": {
+   "eyebrow": "Especialistas en derribos",
+   "title": "Derribos controlados, de la vivienda a la nave industrial",
+   "image": "derribo-vivienda-casco-urbano-03",
+   "button": "Ver derribos y demoliciones",
+   "lead": "Derribamos viviendas, edificios entre medianeras y naves industriales con maquinaria específica de demolición. Planificamos qué se derriba y qué se conserva, protegemos el entorno y dejamos el solar listo para el siguiente paso.",
+   "list": [
+    "Derribo total o parcial de viviendas y edificios",
+    "Demolición de naves y estructuras industriales",
+    "Derribos entre medianeras en casco urbano",
+    "Desmontaje de cubiertas, estructuras y elementos metálicos",
+    "Carga, retirada y transporte de escombros",
+    "Gestión de residuos a planta autorizada"
+   ],
+   "video": "derribos-demoliciones/derribo-vivienda-excavadora-01.mp4"
+  },
+  "gallery": {
+   "eyebrow": "Trabajos reales",
+   "title": "Nuestro trabajo, en imágenes",
+   "lead": "Fotografías de obras realizadas por nuestro equipo.",
+   "photos": [
+    "derribo-vivienda-casco-urbano-03",
+    "carga-banera-excavadora-01",
+    "derribo-entre-medianeras-carga-04",
+    "excavacion-carga-camion-03",
+    "demolicion-nave-industrial-06",
+    "vaciado-local-contenedores-01",
+    "derribo-vivienda-excavadora-01",
+    "grua-carga-gondola-10",
+    "carga-banera-excavadora-02",
+    "residuos-nave-camion-02",
+    "derribo-vivienda-escombros-02",
+    "descarga-basculante-04"
+   ]
+  },
+  "intro": {
+   "claim": [
+    "Derribos",
+    "Excavaciones",
+    "Transportes"
+   ],
+   "tiles": [
+    "derribo-vivienda-excavadora-01",
+    "carga-banera-excavadora-01",
+    "derribo-vivienda-casco-urbano-03",
+    "excavadora-explanada-01",
+    "demolicion-nave-industrial-06",
+    "descarga-basculante-04",
+    "derribo-entre-medianeras-carga-04",
+    "vaciado-local-comercial-02",
+    "derribo-vivienda-escombros-02",
+    "excavacion-carga-camion-02",
+    "residuos-nave-camion-02",
+    "carga-banera-excavadora-03",
+    "camion-banera-carretera-08",
+    "grua-carga-gondola-10",
+    "carga-pala-nave-industrial-09"
+   ]
+  },
+  "show": {
+   "perks": true,
+   "services": true,
+   "star": true,
+   "steps": true,
+   "gallery": true,
+   "coverage": true,
+   "cta": true
+  },
+  "seo": {
+   "title": "ALBOR 2026 · Derribos, demoliciones y transportes en Toledo",
+   "desc": "Derribos y demoliciones, excavaciones, transportes, gestión de residuos y vaciados. Trabajamos en Toledo y en toda España, según encargo. Presupuesto sin compromiso."
+  }
+ },
+ "steps": {
+  "eyebrow": "Cómo trabajamos",
+  "title": "Cuatro pasos, sin sorpresas",
+  "items": [
+   [
+    "chat",
+    "Nos cuentas",
+    "Por WhatsApp, teléfono o email: qué hay que hacer, dónde y cuándo. Si puedes, envía fotos."
+   ],
+   [
+    "eye",
+    "Valoramos",
+    "Estudiamos accesos, volumen y logística. Si hace falta, visitamos la obra."
+   ],
+   [
+    "doc",
+    "Presupuesto por escrito",
+    "Te enviamos el alcance y el precio claros. Sin compromiso."
+   ],
+   [
+    "check",
+    "Ejecutamos y limpiamos",
+    "Realizamos el trabajo, retiramos los residuos y dejamos la zona lista."
+   ]
+  ]
+ },
+ "coverage": {
+  "eyebrow": "Cobertura",
+  "title": "Desde Toledo, a donde esté tu obra",
+  "text": "Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características. Cuéntanos tu obra y te confirmamos la viabilidad sin compromiso.",
+  "zones": [
+   "Toledo y provincia",
+   "La Sagra",
+   "Madrid",
+   "Talavera de la Reina",
+   "Castilla-La Mancha",
+   "Resto de España, según obra"
+  ],
+  "button": "Consultar mi zona",
+  "message": "Hola, ¿trabajáis en mi zona? La obra está en: "
+ },
+ "cta": {
+  "title": "¿Tienes una obra en mente?",
+  "text": "Cuéntanos qué necesitas y dónde. Te respondemos con una valoración sin compromiso."
+ },
+ "services": [
+  {
+   "slug": "derribos-demoliciones",
+   "nav": "Derribos",
+   "title": "Derribos y demoliciones",
+   "icon": "hammer",
+   "star": true,
+   "hero": "derribo-vivienda-excavadora-01",
+   "card": "derribo-vivienda-excavadora-01",
+   "claim": "Experiencia, seguridad y garantía",
+   "short": "Derribos controlados de viviendas, edificios y naves, con retirada de escombros y entrega del solar limpio.",
+   "lead": "Derribamos viviendas, edificios entre medianeras y naves industriales con maquinaria específica de demolición. Planificamos qué se derriba y qué se conserva, protegemos el entorno y dejamos el solar listo para el siguiente paso.",
+   "videos": [
+    [
+     "derribos-demoliciones/derribo-vivienda-excavadora-01.mp4",
+     "Derribo de vivienda"
+    ],
+    [
+     "derribos-demoliciones/demolicion-cizalla-03.mp4",
+     "Demolición con cizalla"
+    ],
+    [
+     "derribos-demoliciones/derribo-excavadora-calle-02.mp4",
+     "Trabajo en casco urbano"
+    ],
+    [
+     "derribos-demoliciones/derribo-carga-banera-04.mp4",
+     "Carga de escombro"
+    ]
+   ],
+   "msg": "Hola, me gustaría pedir presupuesto para un derribo.",
+   "aboutTitle": "Derribos planificados, de principio a fin",
+   "about": [
+    "Un derribo bien hecho empieza antes de que entre la máquina. Estudiamos el inmueble, las medianeras, los accesos y el entorno para decidir el método más adecuado: demolición mecánica con excavadora, cizalla o martillo, desmontaje selectivo o una combinación de ambos.",
+    "Durante la obra protegemos las construcciones colindantes y la vía pública, controlamos el polvo y separamos los materiales a medida que salen. Al terminar, llevamos el escombro a planta autorizada y te entregamos el solar limpio, listo para construir, vender o vallar."
+   ],
+   "aboutImg": "derribo-vivienda-casco-urbano-03",
+   "forWho": [
+    "Particulares y herencias",
+    "Comunidades de propietarios",
+    "Promotoras y constructoras",
+    "Empresas e industria",
+    "Administraciones"
+   ],
+   "features": [
+    [
+     "building",
+     "Viviendas y edificios",
+     "Derribo total o parcial de casas, edificios y construcciones antiguas o en mal estado."
+    ],
+    [
+     "home",
+     "Entre medianeras",
+     "Demolición en casco urbano, protegiendo las viviendas colindantes y la vía pública."
+    ],
+    [
+     "factory",
+     "Naves industriales",
+     "Desmontaje de cubiertas, estructuras metálicas y cerramientos de naves y almacenes."
+    ],
+    [
+     "layers",
+     "Derribo selectivo",
+     "Separación de madera, metal, escombro limpio y otros materiales para gestionarlos correctamente."
+    ],
+    [
+     "truck",
+     "Carga y transporte",
+     "Retirada del escombro con camiones bañera y basculante, sin intermediarios."
+    ],
+    [
+     "check",
+     "Solar limpio",
+     "Entrega de la parcela despejada y lista para la siguiente fase del proyecto."
+    ]
+   ],
+   "process": [
+    [
+     "Visita y valoración",
+     "Estudiamos el inmueble, los accesos, las medianeras y el entorno."
+    ],
+    [
+     "Presupuesto y plan",
+     "Te enviamos por escrito el método de derribo, los plazos previstos y la gestión de residuos."
+    ],
+    [
+     "Preparación",
+     "Comprobamos que los suministros estén dados de baja, protegemos los colindantes y señalizamos la zona."
+    ],
+    [
+     "Derribo controlado",
+     "Demolición por fases, con maquinaria específica y control del polvo."
+    ],
+    [
+     "Retirada y entrega",
+     "Llevamos el escombro a planta autorizada y dejamos el solar limpio."
+    ]
+   ],
+   "faq": [
+    [
+     "¿Necesito licencia para derribar?",
+     "Por lo general, sí: el derribo requiere licencia o comunicación previa al ayuntamiento y, según el caso, un proyecto técnico. Cada municipio tiene sus requisitos; te orientamos sobre lo que suele pedirse y nos coordinamos con tu técnico o arquitecto."
+    ],
+    [
+     "¿Qué pasa con las viviendas colindantes?",
+     "En los derribos entre medianeras trabajamos por fases y de forma controlada para no dañar las construcciones vecinas, y protegemos la vía pública mientras dura la obra."
+    ],
+    [
+     "¿Os encargáis de los escombros?",
+     "Sí. Cargamos y transportamos los residuos a planta o vertedero autorizado. Puedes ver el detalle en <a href=\"gestion-residuos.html\">Gestión de residuos</a>."
+    ],
+    [
+     "¿Cuánto cuesta un derribo?",
+     "Depende del tamaño, el tipo de estructura, los accesos y el volumen de residuos. Envíanos fotos y la ubicación por WhatsApp y te damos una valoración sin compromiso."
+    ],
+    [
+     "¿Trabajáis fuera de Toledo?",
+     "Sí. Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso."
+    ]
+   ],
+   "photos": [
+    "demolicion-nave-industrial-06",
+    "derribo-entre-medianeras-carga-04",
+    "derribo-vivienda-escombros-02",
+    "derribo-vivienda-excavadora-01",
+    "solar-tras-derribo-05"
+   ],
+   "design": {
+    "align": "left",
+    "focusX": 50,
+    "focusY": 50,
+    "shade": 100,
+    "fx": "seq",
+    "aboutSide": "right"
+   },
+   "fxData": {
+    "seq": {
+     "shots": [
+      "demolicion-nave-industrial-06",
+      "derribo-entre-medianeras-carga-04"
+     ],
+     "mv": [
+      "inl",
+      "up"
+     ],
+     "in": "r",
+     "out": "b",
+     "chap": [
+      "La nave",
+      "El análisis",
+      "El derribo"
+     ]
+    }
+   },
+   "processTitle": "Así es un encargo de derribos",
+   "galleryTitle": "Trabajos de derribos",
+   "galleryText": "Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.",
+   "seo": {
+    "title": "Derribos y demoliciones en Toledo · ALBOR 2026",
+    "desc": "Derribos controlados de viviendas, edificios y naves, con retirada de escombros y entrega del solar limpio. Trabajamos en Toledo y en toda España, según encargo."
+   },
+   "hidden": false
+  },
+  {
+   "slug": "excavaciones",
+   "nav": "Excavaciones",
+   "title": "Excavaciones y movimiento de tierras",
+   "icon": "digger",
+   "hero": "excavadora-explanada-01",
+   "card": "excavacion-carga-camion-02",
+   "claim": "Precisión, seguridad y eficiencia",
+   "short": "Excavaciones, vaciados de tierras, explanaciones y cimentaciones con maquinaria de gran tonelaje.",
+   "lead": "Preparamos el terreno para tu proyecto: excavamos, explanamos y retiramos las tierras sobrantes. Valoramos accesos, profundidad y espacio de maniobra antes de empezar.",
+   "videos": [],
+   "msg": "Hola, me gustaría pedir presupuesto para una excavación o movimiento de tierras.",
+   "aboutTitle": "El terreno, preparado para tu proyecto",
+   "about": [
+    "Excavamos sótanos y cimentaciones, vaciamos solares, abrimos zanjas y explanamos parcelas. Elegimos la maquinaria según el acceso, el espacio de maniobra y el tipo de suelo.",
+    "Coordinamos la excavación con el transporte: mientras la máquina trabaja, los camiones retiran las tierras sobrantes. Así la obra avanza sin esperas y sin acumular material en la parcela."
+   ],
+   "aboutImg": "excavacion-cimentacion-parcela-06",
+   "forWho": [
+    "Obra nueva y ampliaciones",
+    "Promotoras y constructoras",
+    "Parcelas y fincas",
+    "Naves y polígonos",
+    "Caminos y accesos"
+   ],
+   "features": [
+    [
+     "digger",
+     "Vaciado de solares",
+     "Excavación de sótanos y garajes hasta la cota que marque el proyecto."
+    ],
+    [
+     "layers",
+     "Cimentaciones",
+     "Zapatas, zanjas corridas y pozos para la estructura."
+    ],
+    [
+     "route",
+     "Zanjas y canalizaciones",
+     "Apertura de zanjas para saneamiento, agua, electricidad o telecomunicaciones."
+    ],
+    [
+     "terrain",
+     "Explanación y nivelación",
+     "Preparación de parcelas, plataformas y accesos a la cota necesaria."
+    ],
+    [
+     "leaf",
+     "Desbroce previo",
+     "Retirada de la vegetación y de la capa superficial antes de excavar."
+    ],
+    [
+     "truck",
+     "Transporte de tierras",
+     "Retirada de las tierras sobrantes y traslado de áridos a la obra."
+    ]
+   ],
+   "process": [
+    [
+     "Estudio del terreno",
+     "Revisamos el acceso, la superficie, la profundidad y los planos, si los hay."
+    ],
+    [
+     "Presupuesto",
+     "Te enviamos por escrito el alcance, la maquinaria prevista y el plan de retirada de tierras."
+    ],
+    [
+     "Replanteo",
+     "Marcamos la zona de trabajo y las cotas junto a tu técnico o encargado."
+    ],
+    [
+     "Excavación y carga",
+     "Excavamos y cargamos directamente en camión para no acumular tierras."
+    ],
+    [
+     "Entrega",
+     "Dejamos el terreno refinado y listo para la siguiente fase."
+    ]
+   ],
+   "faq": [
+    [
+     "¿Podéis trabajar en parcelas con acceso complicado?",
+     "Elegimos la maquinaria según el ancho del acceso y el espacio de maniobra. Si hay limitaciones, lo valoramos antes de presupuestar."
+    ],
+    [
+     "¿Qué hacéis con las tierras que sobran?",
+     "Las cargamos y transportamos a un destino autorizado o al lugar que nos indiques. Si necesitas aportar tierras o áridos, también los transportamos."
+    ],
+    [
+     "¿Podéis encargaros también del derribo previo?",
+     "Sí. Podemos hacer el derribo, la excavación, el transporte y la gestión de residuos, con un solo interlocutor para toda la obra."
+    ],
+    [
+     "¿Qué necesitáis para darme presupuesto?",
+     "La ubicación, unas fotos de la parcela y, si los tienes, los planos o las medidas aproximadas. Puedes enviarlo todo por WhatsApp."
+    ],
+    [
+     "¿Trabajáis fuera de Toledo?",
+     "Sí. Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso."
+    ]
+   ],
+   "photos": [
+    "excavacion-carga-camion-03",
+    "excavacion-carga-camion-02",
+    "explanada-movimiento-tierras-04",
+    "excavadora-explanada-01",
+    "carga-banera-excavadora-03"
+   ],
+   "design": {
+    "align": "left",
+    "focusX": 50,
+    "focusY": 50,
+    "shade": 100,
+    "fx": "depth",
+    "aboutSide": "right"
+   },
+   "processTitle": "Así es un encargo de excavaciones",
+   "galleryTitle": "Trabajos de excavaciones",
+   "galleryText": "Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.",
+   "seo": {
+    "title": "Excavaciones y movimiento de tierras en Toledo · ALBOR 2026",
+    "desc": "Excavaciones, vaciados de tierras, explanaciones y cimentaciones con maquinaria de gran tonelaje. Trabajamos en Toledo y en toda España, según encargo."
+   },
+   "hidden": false
+  },
+  {
+   "slug": "transportes",
+   "nav": "Transportes",
+   "title": "Transportes y servicios especializados",
+   "icon": "truck",
+   "hero": "carga-banera-excavadora-01",
+   "card": "carga-banera-excavadora-02",
+   "claim": "Cargas seguras, entregas eficientes",
+   "short": "Transporte de áridos, tierras, escombros y cargas especiales con bañeras, basculantes y góndola.",
+   "lead": "Contamos con camiones con bañera y basculante para mover tierras, áridos y escombros, y coordinamos transportes especiales con góndola y grúa.",
+   "videos": [
+    [
+     "transportes/descarga-basculante-02.mp4",
+     "Descarga con basculante"
+    ],
+    [
+     "transportes/camion-obra-01.mp4",
+     "Camión en obra"
+    ],
+    [
+     "transportes/camion-nave-04.mp4",
+     "Carga en nave"
+    ]
+   ],
+   "msg": "Hola, me gustaría pedir presupuesto para un transporte.",
+   "mail": "transportes@albor2026.com",
+   "aboutTitle": "Movemos lo que tu obra necesita",
+   "about": [
+    "Trabajamos con camiones con bañera y basculante para transportar tierras, áridos, escombros y otros materiales a granel, en la provincia de Toledo y en rutas más largas, según encargo.",
+    "Para maquinaria y cargas especiales coordinamos el transporte en góndola y la carga con grúa. Planificamos la ruta, los horarios de carga y descarga y el acceso a la obra para que el material llegue cuando se necesita."
+   ],
+   "aboutImg": "camion-banera-carretera-08",
+   "forWho": [
+    "Constructoras y promotoras",
+    "Empresas de excavación y derribo",
+    "Canteras y plantas de áridos",
+    "Industria y logística",
+    "Particulares con obra"
+   ],
+   "features": [
+    [
+     "truck",
+     "Bañeras y basculantes",
+     "Camiones para mover tierras, áridos y escombros a granel."
+    ],
+    [
+     "layers",
+     "Áridos y tierras",
+     "Transporte de zahorra, arena, grava y tierras entre cantera, planta y obra."
+    ],
+    [
+     "recycle",
+     "Escombros y residuos",
+     "Traslado de residuos de obra a planta o vertedero autorizado."
+    ],
+    [
+     "crane",
+     "Góndola y grúa",
+     "Transporte de maquinaria pesada y de cargas especiales."
+    ],
+    [
+     "route",
+     "Rutas según encargo",
+     "Desde Toledo a otros puntos de España, según el volumen y la planificación."
+    ],
+    [
+     "clock",
+     "Coordinación con la obra",
+     "Ajustamos horarios y viajes al ritmo de la máquina para evitar esperas."
+    ]
+   ],
+   "process": [
+    [
+     "Solicitud",
+     "Nos indicas el material, el volumen aproximado, el origen, el destino y la fecha."
+    ],
+    [
+     "Planificación",
+     "Elegimos el vehículo, la ruta y los horarios de carga y descarga."
+    ],
+    [
+     "Presupuesto",
+     "Te enviamos el precio por escrito antes de empezar."
+    ],
+    [
+     "Carga y transporte",
+     "Cargamos en origen con seguridad y transportamos hasta destino."
+    ],
+    [
+     "Descarga",
+     "Descargamos en el punto acordado: obra, planta, vertedero o nave."
+    ]
+   ],
+   "faq": [
+    [
+     "¿Qué tipo de material transportáis?",
+     "Tierras, áridos, escombros y materiales a granel en bañera o basculante, además de maquinaria y cargas especiales en góndola."
+    ],
+    [
+     "¿Podéis hacer varios viajes para una misma obra?",
+     "Sí. Se puede planificar una rotación de viajes según el ritmo de carga de la obra; lo concretamos al preparar el presupuesto."
+    ],
+    [
+     "¿Cómo pido presupuesto de un transporte?",
+     "Escríbenos por WhatsApp o a transportes@albor2026.com con el material, el volumen, el origen, el destino y la fecha."
+    ],
+    [
+     "¿Trabajáis fuera de Toledo?",
+     "Sí. Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso."
+    ]
+   ],
+   "photos": [
+    "grua-carga-gondola-10",
+    "carga-banera-excavadora-02",
+    "descarga-basculante-04",
+    "carga-banera-excavadora-03",
+    "camion-banera-obra-06",
+    "semirremolque-banera-07",
+    "cabeza-tractora-obra-05",
+    "carga-pala-nave-industrial-09"
+   ],
+   "design": {
+    "align": "left",
+    "focusX": 50,
+    "focusY": 50,
+    "shade": 100,
+    "fx": "route",
+    "aboutSide": "right"
+   },
+   "processTitle": "Así es un encargo de transportes",
+   "galleryTitle": "Trabajos de transportes",
+   "galleryText": "Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.",
+   "seo": {
+    "title": "Transportes y servicios especializados en Toledo · ALBOR 2026",
+    "desc": "Transporte de áridos, tierras, escombros y cargas especiales con bañeras, basculantes y góndola. Trabajamos en Toledo y en toda España, según encargo."
+   },
+   "hidden": false
+  },
+  {
+   "slug": "gestion-residuos",
+   "nav": "Residuos",
+   "title": "Gestión de residuos",
+   "icon": "recycle",
+   "hero": "residuos-nave-camion-02",
+   "card": "residuos-nave-camion-02",
+   "claim": "Retirada responsable de escombros",
+   "short": "Retirada, clasificación y traslado de escombros y residuos de obra a planta autorizada.",
+   "lead": "Retiramos los residuos que genera tu obra o vaciado, los separamos por tipo y los trasladamos a planta o vertedero autorizado, para que el trabajo termine limpio.",
+   "videos": [
+    [
+     "gestion-residuos/residuos-mixtos-excavadora-02.mp4",
+     "Residuos mixtos"
+    ],
+    [
+     "gestion-residuos/planta-residuos-cabina-03.mp4",
+     "Entrada a planta"
+    ],
+    [
+     "gestion-residuos/descarga-escombrera-01.mp4",
+     "Descarga autorizada"
+    ]
+   ],
+   "msg": "Hola, me gustaría pedir presupuesto para retirar escombros o residuos.",
+   "aboutTitle": "Que tu obra termine limpia",
+   "about": [
+    "Cada obra, derribo o vaciado genera residuos que hay que retirar y gestionar correctamente. Nos encargamos de cargarlos, separarlos por tipo siempre que es posible y llevarlos a planta de tratamiento o vertedero autorizado.",
+    "Separar en origen facilita el reciclaje del escombro limpio, la madera o el metal y evita mezclas que complican la gestión. Al terminar, limpiamos la zona de trabajo para que puedas seguir con tu proyecto."
+   ],
+   "aboutImg": "residuos-madera-palets-01",
+   "forWho": [
+    "Obras y reformas",
+    "Derribos y demoliciones",
+    "Vaciados de naves y locales",
+    "Industria y comercio",
+    "Particulares"
+   ],
+   "features": [
+    [
+     "recycle",
+     "Escombro de obra",
+     "Retirada de hormigón, ladrillo, tejas y restos cerámicos."
+    ],
+    [
+     "layers",
+     "Separación por tipos",
+     "Madera, metal, plástico y escombro limpio, cada uno a su destino."
+    ],
+    [
+     "box",
+     "Voluminosos y enseres",
+     "Muebles, estanterías, palets y restos de vaciados."
+    ],
+    [
+     "truck",
+     "Carga y transporte",
+     "Carga con maquinaria y traslado en bañera o basculante."
+    ],
+    [
+     "shield",
+     "Destino autorizado",
+     "Entrega en planta de tratamiento o vertedero autorizado."
+    ],
+    [
+     "check",
+     "Limpieza final",
+     "La zona de trabajo queda despejada y limpia."
+    ]
+   ],
+   "process": [
+    [
+     "Nos cuentas",
+     "Qué tipo de residuo es, cuánto hay aproximadamente y dónde está."
+    ],
+    [
+     "Valoración",
+     "Con fotos o una visita estimamos el volumen y los medios de carga."
+    ],
+    [
+     "Presupuesto",
+     "Te enviamos el presupuesto por escrito antes de empezar."
+    ],
+    [
+     "Retirada",
+     "Cargamos, separamos y transportamos a un destino autorizado."
+    ],
+    [
+     "Zona limpia",
+     "Terminamos con la limpieza de la zona de trabajo."
+    ]
+   ],
+   "faq": [
+    [
+     "¿Qué residuos retiráis?",
+     "Sobre todo residuos de construcción y demolición: escombro, tierras, madera, metal, palets y voluminosos de obras y vaciados. Si tienes otro tipo de residuo, consúltanos."
+    ],
+    [
+     "¿A dónde van los residuos?",
+     "A plantas de tratamiento o vertederos autorizados, según el tipo de material."
+    ],
+    [
+     "¿Retiráis residuos de una obra que no habéis hecho vosotros?",
+     "Sí. Podemos retirar los residuos de cualquier obra o vaciado, aunque el trabajo lo haya hecho otra empresa."
+    ],
+    [
+     "¿Trabajáis fuera de Toledo?",
+     "Sí. Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso."
+    ]
+   ],
+   "photos": [
+    "derribo-entre-medianeras-carga-04",
+    "residuos-nave-camion-02",
+    "vaciado-local-contenedores-01",
+    "carga-pala-nave-industrial-09",
+    "derribo-vivienda-escombros-02"
+   ],
+   "design": {
+    "align": "left",
+    "focusX": 50,
+    "focusY": 50,
+    "shade": 100,
+    "fx": "sort",
+    "aboutSide": "right"
+   },
+   "processTitle": "Así es un encargo de residuos",
+   "galleryTitle": "Trabajos de residuos",
+   "galleryText": "Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.",
+   "seo": {
+    "title": "Gestión de residuos en Toledo · ALBOR 2026",
+    "desc": "Retirada, clasificación y traslado de escombros y residuos de obra a planta autorizada. Trabajamos en Toledo y en toda España, según encargo."
+   },
+   "hidden": false
+  },
+  {
+   "slug": "vaciados",
+   "nav": "Vaciados",
+   "title": "Vaciados de naves, locales y viviendas",
+   "icon": "box",
+   "hero": "vaciado-local-comercial-02",
+   "card": "vaciado-local-comercial-02",
+   "claim": "Espacios despejados y listos",
+   "short": "Vaciado y limpieza interior de naves, locales comerciales y viviendas: mobiliario, estanterías y enseres.",
+   "lead": "Vaciamos naves, locales y viviendas de forma ordenada: desmontamos, cargamos, retiramos y dejamos el espacio despejado y limpio.",
+   "videos": [
+    [
+     "vaciados-limpiezas/vaciado-local-comercial-01.mp4",
+     "Vaciado de local"
+    ],
+    [
+     "vaciados-limpiezas/vaciado-pasillo-oficinas-02.mp4",
+     "Vaciado de oficinas"
+    ]
+   ],
+   "msg": "Hola, me gustaría pedir presupuesto para un vaciado.",
+   "aboutTitle": "Espacios vacíos, limpios y listos",
+   "about": [
+    "Vaciamos naves industriales, locales comerciales, oficinas y viviendas de forma ordenada. Desmontamos estanterías y mobiliario, cargamos todo lo que hay que retirar y lo llevamos a su destino.",
+    "Es un servicio pensado para cierres de negocio, cambios de inquilino, herencias, reformas o ventas de inmuebles. Te entregamos el espacio despejado y limpio, sin que tengas que coordinar a varias empresas."
+   ],
+   "aboutImg": "vaciado-local-comercial-03",
+   "forWho": [
+    "Cierre o traslado de negocio",
+    "Cambio de inquilino",
+    "Herencias",
+    "Antes de una reforma",
+    "Venta o alquiler del inmueble"
+   ],
+   "features": [
+    [
+     "factory",
+     "Naves industriales",
+     "Retirada de estanterías, maquinaria en desuso, palets y restos de actividad."
+    ],
+    [
+     "building",
+     "Locales y oficinas",
+     "Mobiliario, mostradores, archivos y equipamiento comercial."
+    ],
+    [
+     "home",
+     "Viviendas y trasteros",
+     "Muebles, enseres y objetos acumulados."
+    ],
+    [
+     "hammer",
+     "Desmontaje",
+     "Desmontamos estanterías, muebles e instalaciones para cargarlos con seguridad."
+    ],
+    [
+     "recycle",
+     "Gestión de residuos",
+     "Cada material se lleva a su destino autorizado."
+    ],
+    [
+     "check",
+     "Limpieza de interiores",
+     "Limpieza a fondo de viviendas, locales y naves, tras el vaciado o antes de entregarlos."
+    ]
+   ],
+   "process": [
+    [
+     "Nos cuentas",
+     "Tipo de espacio, superficie aproximada y qué hay que retirar. Mejor con fotos."
+    ],
+    [
+     "Valoración",
+     "Estimamos el volumen, los accesos y los medios necesarios; si hace falta, lo visitamos."
+    ],
+    [
+     "Presupuesto",
+     "Te enviamos el presupuesto por escrito y acordamos la fecha."
+    ],
+    [
+     "Vaciado",
+     "Desmontamos, cargamos y retiramos de forma ordenada."
+    ],
+    [
+     "Entrega",
+     "Limpieza final y espacio listo."
+    ]
+   ],
+   "faq": [
+    [
+     "¿Qué pasa con lo que no se quiere retirar?",
+     "Antes de empezar acordamos contigo qué se retira y qué se queda. Lo que se retira se gestiona según su tipo."
+    ],
+    [
+     "¿Cuánto tarda un vaciado?",
+     "Depende del volumen, los accesos y el tipo de espacio. Te damos una previsión en el presupuesto."
+    ],
+    [
+     "¿Tengo que estar presente?",
+     "No es imprescindible. Basta con acordar el acceso y lo que hay que retirar antes de empezar."
+    ],
+    [
+     "¿Trabajáis fuera de Toledo?",
+     "Sí. Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso."
+    ]
+   ],
+   "photos": [
+    "vaciado-local-contenedores-01",
+    "vaciado-local-comercial-02",
+    "vivienda-vaciada-limpia-04"
+   ],
+   "design": {
+    "align": "left",
+    "focusX": 50,
+    "focusY": 50,
+    "shade": 100,
+    "fx": "hud",
+    "aboutSide": "right"
+   },
+   "fxData": {
+    "hud": {
+     "done": "Retirado",
+     "boxes": [
+      [
+       46,
+       45,
+       36,
+       16,
+       "Mobiliario y enseres",
+       "Para retirar"
+      ],
+      [
+       61,
+       62,
+       22,
+       12,
+       "Cartón",
+       "Para reciclar"
+      ],
+      [
+       2,
+       37,
+       27,
+       31,
+       "Expositores",
+       "Para desmontar"
+      ]
+     ],
+     "cards": [
+      [
+       "Inventario de enseres",
+       "Muebles · cartón · metal",
+       "08:30"
+      ],
+      [
+       "Carga y retirada",
+       "Separados para reciclar",
+       "10:15"
+      ],
+      [
+       "Local vacío",
+       "Listo para entregar",
+       "13:00"
+      ]
+     ]
+    }
+   },
+   "processTitle": "Así es un encargo de vaciados",
+   "galleryTitle": "Trabajos de vaciados",
+   "galleryText": "Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.",
+   "seo": {
+    "title": "Vaciados de naves, locales y viviendas en Toledo · ALBOR 2026",
+    "desc": "Vaciado y limpieza interior de naves, locales comerciales y viviendas: mobiliario, estanterías y enseres. Trabajamos en Toledo y en toda España, según encargo."
+   },
+   "hidden": false
+  },
+  {
+   "slug": "otras-soluciones",
+   "nav": "Otras soluciones",
+   "title": "Otras soluciones",
+   "icon": "leaf",
+   "hero": "explanada-movimiento-tierras-04",
+   "card": "explanada-movimiento-tierras-04",
+   "claim": "Limpieza de parcelas y exteriores",
+   "short": "Limpieza de parcelas, desbroces y preparación de terrenos y espacios exteriores.",
+   "lead": "Limpiamos parcelas y espacios exteriores, desbrozamos terrenos y los dejamos preparados para el siguiente trabajo. Si lo que necesitas no encaja en otro servicio, cuéntanoslo y lo valoramos.",
+   "videos": [],
+   "msg": "Hola, me gustaría consultar por una limpieza de parcela, un desbroce u otro trabajo.",
+   "aboutTitle": "Parcelas y exteriores, listos para trabajar",
+   "about": [
+    "Limpiamos parcelas, solares y terrenos: retiramos maleza, matorral y restos acumulados. Mantener la vegetación controlada mejora el aspecto de la finca, ayuda a prevenir incendios en los meses secos y evita problemas con vecinos y ayuntamientos.",
+    "También preparamos el terreno cuando después va a entrar otra empresa. Te entregamos la parcela despejada para que la obra pueda empezar. La limpieza de interiores la encontrarás en <a href=\"vaciados.html\">Vaciados</a>."
+   ],
+   "aboutImg": "solar-tras-derribo-05",
+   "forWho": [
+    "Parcelas y solares",
+    "Fincas rústicas",
+    "Comunidades de propietarios",
+    "Constructoras y promotoras",
+    "Antes de vender o construir"
+   ],
+   "features": [
+    [
+     "leaf",
+     "Desbroce de parcelas",
+     "Eliminación de maleza y matorral en solares y terrenos."
+    ],
+    [
+     "terrain",
+     "Preparación del terreno",
+     "Parcela despejada para que pueda entrar la siguiente empresa."
+    ],
+    [
+     "building",
+     "Limpieza de exteriores",
+     "Patios, accesos y zonas exteriores con suciedad o restos acumulados."
+    ],
+    [
+     "shield",
+     "Prevención de incendios",
+     "Parcelas y lindes limpios de vegetación seca."
+    ],
+    [
+     "recycle",
+     "Retirada de restos",
+     "Carga y traslado de los restos vegetales y de los residuos."
+    ],
+    [
+     "chat",
+     "¿Otra necesidad?",
+     "Cuéntanos qué necesitas y te decimos si podemos hacerlo."
+    ]
+   ],
+   "process": [
+    [
+     "Nos cuentas",
+     "Qué hay que limpiar o preparar, la superficie aproximada y la ubicación."
+    ],
+    [
+     "Valoración",
+     "Con fotos o una visita estimamos el trabajo y los medios."
+    ],
+    [
+     "Presupuesto",
+     "Te enviamos el presupuesto por escrito."
+    ],
+    [
+     "Limpieza o desbroce",
+     "Hacemos el trabajo con los medios adecuados a cada terreno."
+    ],
+    [
+     "Retirada y entrega",
+     "Retiramos los restos y dejamos la parcela lista."
+    ]
+   ],
+   "faq": [
+    [
+     "¿Cuándo conviene desbrozar una parcela?",
+     "Lo habitual es hacerlo antes de la época de calor. Muchos ayuntamientos exigen mantener los solares limpios de vegetación seca."
+    ],
+    [
+     "¿Retiráis los restos del desbroce?",
+     "Sí. Cargamos y retiramos los restos vegetales para que la parcela quede limpia."
+    ],
+    [
+     "¿Limpiáis también viviendas y locales?",
+     "Sí, pero forma parte de nuestro servicio de <a href=\"vaciados.html\">Vaciados</a>, que se ocupa de los espacios interiores."
+    ],
+    [
+     "¿Trabajáis fuera de Toledo?",
+     "Sí. Nuestra zona principal es Toledo y trabajamos en toda España. Cada encargo se estudia según su ubicación y sus características: cuéntanos dónde es la obra y te confirmamos la viabilidad sin compromiso."
+    ]
+   ],
+   "photos": [],
+   "design": {
+    "align": "left",
+    "focusX": 50,
+    "focusY": 50,
+    "shade": 100,
+    "fx": "clean",
+    "aboutSide": "right"
+   },
+   "processTitle": "Así trabajamos en exteriores",
+   "galleryTitle": "Trabajos en exteriores",
+   "galleryText": "Fotos de obras reales de nuestro equipo. Pulsa en una imagen para ampliarla.",
+   "seo": {
+    "title": "Limpieza de parcelas y desbroces en Toledo · ALBOR 2026",
+    "desc": "Limpieza de parcelas, desbroces y preparación de terrenos y espacios exteriores. Trabajamos en Toledo y en toda España, según encargo."
+   },
+   "hidden": false
+  }
+ ],
+ "header": {
+  "topbar": "Toledo y provincia · Obras en toda España, según encargo",
+  "button": "Pide presupuesto",
+  "message": "Hola, me gustaría pedir presupuesto."
+ },
+ "footer": {
+  "text": "Derribos, excavaciones, transportes, gestión de residuos y vaciados. Trabajamos en Toledo y en toda España, según encargo.",
+  "motto": "Calidad · Seguridad · Entorno",
+  "servicesTitle": "Servicios",
+  "linksTitle": "Empresa",
+  "links": [
+   [
+    "Contacto y cobertura",
+    "contacto.html"
+   ],
+   [
+    "Guía de estilo (demo)",
+    "guia-estilo.html"
+   ]
+  ],
+  "contactTitle": "Contacto",
+  "zone": "Zona de trabajo: Toledo y toda España, según encargo",
+  "socialTitle": "Síguenos",
+  "social": []
+ },
+ "serviceTexts": {
+  "heroButton": "Pedir presupuesto",
+  "aboutEyebrow": "Qué hacemos",
+  "forWhoTitle": "Para quién",
+  "includesEyebrow": "Qué incluye",
+  "includesTitle": "Todo el servicio, con un solo equipo",
+  "includesButton": "Preparar mi consulta",
+  "processEyebrow": "Cómo trabajamos",
+  "galleryEyebrow": "Galería",
+  "videosEyebrow": "En obra",
+  "videosTitle": "Así trabajamos",
+  "faqEyebrow": "Preguntas frecuentes",
+  "faqTitle": "Lo que más nos preguntan",
+  "faqText": "¿Tienes otra duda? Escríbenos y te respondemos directamente.",
+  "faqButton": "Preguntar por WhatsApp",
+  "othersEyebrow": "Otros servicios",
+  "othersTitle": "También podemos ayudarte con"
+ },
+ "contactPage": {
+  "eyebrow": "Contacto",
+  "title": "Cuéntanos tu obra",
+  "lead": "Habla directamente con nosotros. No usamos formularios que guarden tus datos: tú eliges el canal desde tu propio dispositivo.",
+  "waTitle": "WhatsApp",
+  "waText": "respuesta directa",
+  "phoneTitle": "Teléfono",
+  "mailTitle": "Servicios",
+  "mailTTitle": "Transportes",
+  "zoneTitle": "Zona de trabajo",
+  "zoneText": "Toledo y provincia · Toda España, según encargo",
+  "coverageTitle": "Cobertura",
+  "formEyebrow": "Asistente de consulta",
+  "formTitle": "Prepara tu mensaje en 1 minuto",
+  "seo": {
+   "title": "Contacto y presupuesto · ALBOR 2026",
+   "desc": "Pide presupuesto sin compromiso por WhatsApp, teléfono o email. ALBOR 2026, Toledo y toda España según encargo."
+  }
+ },
+ "images": {
+  "alt": {
+   "derribo-vivienda-excavadora-01": "Excavadora de demolición derribando una vivienda entre escombros",
+   "derribo-vivienda-escombros-02": "Derribo de vivienda con acopio de escombro en primer plano",
+   "derribo-vivienda-casco-urbano-03": "Derribo de una vivienda en casco urbano",
+   "derribo-entre-medianeras-carga-04": "Derribo entre medianeras con carga de escombro en camión",
+   "solar-tras-derribo-05": "Solar limpio tras finalizar un derribo",
+   "demolicion-nave-industrial-06": "Demolición de una nave industrial con cizalla",
+   "excavadora-explanada-01": "Excavadora de gran tonelaje trabajando en una explanada",
+   "excavacion-carga-camion-02": "Excavadora cargando tierra en un camión",
+   "excavacion-carga-camion-03": "Carga de tierras de excavación en camión a contraluz",
+   "explanada-movimiento-tierras-04": "Explanada preparada tras un movimiento de tierras",
+   "excavacion-cimentacion-parcela-06": "Miniexcavadora abriendo cimentación en una parcela",
+   "carga-banera-excavadora-01": "Excavadora cargando un camión con bañera",
+   "carga-banera-excavadora-02": "Camión con bañera durante la carga en obra",
+   "carga-banera-excavadora-03": "Carga de áridos en bañera con excavadora",
+   "descarga-basculante-04": "Camión con bañera descargando material",
+   "cabeza-tractora-obra-05": "Cabeza tractora en obra",
+   "camion-banera-obra-06": "Camión con bañera en una explanada de obra",
+   "semirremolque-banera-07": "Camión con bañera y lona en un camino",
+   "camion-banera-carretera-08": "Camión con semirremolque bañera en carretera",
+   "carga-pala-nave-industrial-09": "Pala cargadora cargando un camión junto a una nave industrial",
+   "grua-carga-gondola-10": "Grúa cargando una pieza sobre góndola",
+   "vaciado-local-contenedores-01": "Contenedores preparados frente a un local en vaciado",
+   "vaciado-local-comercial-02": "Interior de un local comercial durante el vaciado",
+   "vaciado-local-comercial-03": "Retirada de mobiliario en un local comercial",
+   "vivienda-vaciada-limpia-04": "Vivienda vacía y limpia tras el trabajo",
+   "residuos-madera-palets-01": "Acopio de madera y palets para su retirada",
+   "residuos-nave-camion-02": "Camión en nave con residuos clasificados en sacas"
+  },
+  "exclude": [
+   "derribo-riego-antipolvo-07",
+   "excavadora-tierra-05",
+   "camiones-nocturna-14",
+   "camion-frigorifico-nocturna-12",
+   "camion-frigorifico-nocturna-13",
+   "camion-pluma-carga-maquinaria-11"
+  ]
+ }
+}

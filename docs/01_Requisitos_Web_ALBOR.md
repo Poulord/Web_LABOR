@@ -32,7 +32,7 @@ Convenciones de este documento:
 | Actividad declarada en contratos | "Empresa de demoliciones" | ✅ Refuerza que Derribos es el servicio principal |
 | Marca / logotipo | **ALBOR 2026** · "Transportes \| Servicios \| Soluciones" | ✅ Logo en `web/assets/logo/` |
 | Nombre comercial en la web | ¿"ALBOR 2026", "Servicios Albor" o la razón social? | ⚠️ Se decide según la escritura |
-| Sede | Mocejón (Toledo), a unos 12 km de Toledo capital | ✅ |
+| Domicilio fiscal | Mocejón (Toledo). No atiende al público: en la web no se presenta como sede | ✅ |
 | Contacto | Borja Esteban · **+34 650 608 786** | ✅ |
 | WhatsApp | `https://wa.me/34650608786` (equivale a `api.whatsapp.com/send?phone=34650608786`) | ✅ |
 | Email general | servicios@albor2026.com | ✅ |
@@ -60,12 +60,11 @@ Convenciones de este documento:
 | 3 | **Transportes y servicios especializados** | Reunión, carteles | Bañeras y basculantes, góndola/grúa, camión pluma, transporte de maquinaria. Lema: "Cargas seguras, entregas eficientes". |
 | 4 | **Gestión de residuos** | Reunión, cartel de derribos | Retirada de escombros y residuos de obra, traslado a planta o vertedero autorizado. |
 | 5 | **Vaciados de naves, locales y viviendas** | Petición del desarrollador, fotos y vídeos | Hay material real de vaciado de un local comercial. |
-| 6 | **Limpieza integral de viviendas y exteriores** | Carteles | "Espacios limpios, seguros y listos". Con fotos de antes y después. |
-| 7 | **Desbroce y limpieza de parcelas** | Carteles | "Mejora del entorno y prevención de incendios". Con fotos de antes y después. |
+| 6 | **Otras soluciones** | Carteles, reunión del 22/12/2026 | Solo exteriores: limpieza de parcelas, desbroce y preparación del terreno. Faltan fotos reales. La limpieza de interiores va en Vaciados. |
 
 > ⚠️ **"Vaciados" tiene dos sentidos.** En la reunión se refiere a la limpieza de tierras (excavación). En el uso comercial significa vaciar naves y locales. Propuesta: **"Excavaciones y movimiento de tierras"** para lo primero y **"Vaciados de naves y locales"** para lo segundo.
 
-> ⚠️ Los servicios 6 y 7 aparecen en los carteles pero no en la reunión. Hay que confirmar si se ofrecen hoy. Pueden ir juntos como "Limpiezas y desbroces".
+> ✅ En la reunión del 22/12/2026 se decidió que "Limpiezas" pase a llamarse "Otras soluciones".
 
 ### 2.2 Restricciones
 
@@ -76,11 +75,11 @@ Convenciones de este documento:
 
 ## 3. Cobertura geográfica
 
-- Sede en **Mocejón (Toledo)**. En la web conviene decir "Toledo" para el SEO y dar la dirección completa en Contacto y en Google Business Profile. Ya han trabajado en **Barcelona** y en otras comunidades.
+- Mocejón (Toledo) es el **domicilio fiscal**, no una sede abierta al público. La dirección completa solo aparece en Aviso legal y Privacidad; en el resto se habla de Toledo y de la zona de trabajo. Ya han trabajado en **Barcelona** y en otras comunidades.
 - La viabilidad de cada encargo se decide **hablando con el cliente**, según precio, características y logística.
 - ⚠️ Los carteles de transportes dicen "Cobertura nacional a toda España". La reunión pide **no afirmar cobertura absoluta**, pero tampoco perder clientes. Texto propuesto:
 
-> **Con base en Toledo, trabajamos en toda España.** Cada encargo se estudia según su ubicación y sus características. Cuéntanos tu obra y te confirmamos la viabilidad sin compromiso.
+> **Trabajamos en Toledo y en toda España, según encargo.** Cada encargo se estudia según su ubicación y sus características. Cuéntanos tu obra y te confirmamos la viabilidad sin compromiso.
 
 - Zonas que se pueden nombrar para SEO local (aparecen en las webs de referencia, **pendientes de validar** con el cliente): Toledo y provincia, La Sagra, Madrid y sur de Madrid, Talavera de la Reina, Castilla-La Mancha.
 
@@ -139,8 +138,8 @@ Convenciones de este documento:
 /transportes              Transportes y servicios especializados
 /gestion-residuos         Gestión de residuos y retirada de escombros
 /vaciados                 Vaciados de naves, locales y viviendas
-/limpiezas                Limpieza integral y desbroce de parcelas (⚠️ confirmar)
-/contacto                 Contacto + cobertura + mapa (sin formulario)
+/otras-soluciones         Limpieza de parcelas y exteriores
+/contacto                 Contacto + zona de trabajo (sin formulario)
 /aviso-legal · /privacidad · /cookies
 ```
 

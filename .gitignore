@@ -50,3 +50,6 @@ ehthumbs.db
 Desktop.ini
 
 # Se versionan web/ (incluidos sus assets), tools/, docs/ y los despliegues.
+
+# Panel Admin: base de datos de cuentas, borrador, vista previa e historial (solo en el servidor)
+/data/
