@@ -32,7 +32,7 @@
     return s;
   };
   const UI_ICONS = {
-    up: '<path d="m6 15 6-6 6 6"/>', down: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    up: '<path d="m6 15 6-6 6 6"/>', play: '<path d="M8 5v14l11-7z"/>', down: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     upload: '<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', phoneDev: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
     external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
@@ -67,7 +67,7 @@
   }
 
   /* ---------- Estado ---------- */
-  const state = { admin: null, csrf: null, meta: null, content: null, published: null, draft: false, page: 'home', saving: null, dirty: false, device: 'desktop', showPreview: true };
+  const state = { admin: null, csrf: null, meta: null, content: null, published: null, draft: false, page: 'home', section: null, saving: null, dirty: false, device: 'desktop', showPreview: true };
   const get = (path, obj = state.content) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
   function set(path, value) {
     const keys = path.split('.'); let o = state.content;
@@ -107,10 +107,35 @@
         let y = 0; try { y = frame.contentWindow.scrollY; } catch {}
         const target = '/admin/preview/' + currentPage().preview;
         const same = (() => { try { return frame.contentWindow.location.pathname === target; } catch { return false; } })();
-        frame.onload = () => { try { if (same) frame.contentWindow.scrollTo(0, y); } catch {} $('#preview-wrap')?.classList.remove('is-loading'); };
+        frame.onload = () => { try { linkPreview(frame); if (same) frame.contentWindow.scrollTo({ top: y, behavior: 'instant' }); focusPreview(!same || 'if-hidden'); } catch {} $('#preview-wrap')?.classList.remove('is-loading'); };
         frame.src = target + '?t=' + Date.now();
       } catch (e) { $('#preview-wrap')?.classList.remove('is-loading'); if (e.message !== 'sesión') toast(e.message, 'error'); }
     }, 150);
+  }
+
+  function linkPreview(frame) {
+    const doc = frame.contentDocument;
+    const st = doc.createElement('style');
+    st.textContent = '[data-ed]{cursor:pointer}[data-ed]:hover{outline:3px dashed #7e9a34;outline-offset:-3px}[data-ed].is-editing{outline:3px solid #7e9a34;outline-offset:-3px}';
+    doc.head.append(st);
+    doc.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-ed]');
+      if (!el && !e.target.closest('a')) return;
+      e.preventDefault(); e.stopPropagation();
+      if (!el) return;
+      const [page, section] = el.dataset.ed.split('/');
+      if (pages().find(p => p.id === page)?.sections?.some(s => s.id === section)) go(page, section);
+    }, true);
+  }
+  function focusPreview(scroll = true) {
+    const doc = (() => { try { return $('#preview-frame').contentDocument; } catch { return null; } })();
+    if (!doc) return;
+    doc.querySelectorAll('.is-editing').forEach(e => e.classList.remove('is-editing'));
+    const sec = currentSection(); if (!sec) return;
+    const el = doc.querySelector(`[data-ed="${sec.ed || state.page + '/' + sec.id}"]`); if (!el) return;
+    el.classList.add('is-editing');
+    const box = el.getBoundingClientRect(), away = box.bottom < 90 || box.top > doc.defaultView.innerHeight - 90;
+    if (scroll === true || (scroll && away)) { const top = el.getBoundingClientRect().top + doc.defaultView.scrollY - 90; doc.defaultView.scrollTo({ top, behavior: 'instant' }); }
   }
 
   function updateStatus(text) {
@@ -134,7 +159,7 @@
   const FX_DEFAULTS = {
     seq: (s) => ({ shots: [s.photos[0] || s.hero, s.photos[1] || s.card || s.hero], chap: ['La obra', 'El análisis', s.nav] }),
     depth: () => ({ label: 'Cota ±0,00', title: 'Profundidad', unit: 'metros', vals: ['0,0', '-0,9', '-1,8', '-2,7', '-3,5'] }),
-    route: () => ({ from: 'BASE · MOCEJÓN', to: 'OBRA', chip: 'Base → obra', chipStrong: 'Carga entregada' }),
+    route: () => ({ from: 'TOLEDO', to: 'OBRA', chip: 'Carga → obra', chipStrong: 'Carga entregada' }),
     sort: () => ({ title: 'Separación por material', materials: [['Madera', '#b08a5a', .78], ['Metal', '#8da2b8', .46], ['Plástico', '#e0bd45', .9], ['Inertes', '#9c9486', .62], ['Papel', '#5f8fd0', .38]] }),
     hud: () => ({ done: 'Retirado', boxes: [], cards: [] }),
     clean: () => ({ before: 'Antes', after: 'Después' }),
@@ -165,12 +190,22 @@
     clean: [{ k: 'before', type: 'text', label: 'Etiqueta «antes»' }, { k: 'after', type: 'text', label: 'Etiqueta «después»' }],
   };
 
-  /* ---------- Qué se puede editar en cada página ---------- */
-  const ICON_LIST = () => Object.keys(state.meta.icons).filter(n => !['menu', 'close', 'left', 'right', 'pause', 'moon', 'sun', 'arrow'].includes(n));
+  /* ---------- Qué se puede editar en cada página ----------
+     Cada página se divide en apartados, en el mismo orden en que se ven en la web.
+     `id` coincide con la marca data-ed que pone tools/build.mjs en la vista previa («página/apartado»). */
+  const HIDDEN_ICONS = ['menu', 'close', 'left', 'right', 'pause', 'moon', 'sun', 'arrow'];
+  const ICON_LIST = () => Object.keys(state.meta.icons).filter(n => !HIDDEN_ICONS.includes(n) && !(n in state.meta.social));
+  const show = (k) => ({ path: `home.show.${k}`, type: 'toggle', label: 'Mostrar este bloque en la portada' });
+  const head = (p, extra = []) => [{ path: `${p}.eyebrow`, type: 'text', label: 'Antetítulo', help: 'Línea pequeña en verde encima del título.' }, { path: `${p}.title`, type: 'text', label: 'Título' }, ...extra];
+  const seo = (p) => ({ id: 'seo', title: 'Buscadores (Google)', help: 'Cómo se presenta esta página en los resultados de búsqueda. No se ve dentro de la web.', fields: [
+    { path: `${p}.seo.title`, type: 'text', label: 'Título en Google', help: 'Mejor de menos de 60 letras, con el servicio y la zona.' },
+    { path: `${p}.seo.desc`, type: 'textarea', label: 'Descripción en Google', help: 'Una o dos frases, de unas 150 letras.' },
+  ] });
+  const ctaFields = [{ path: 'cta.title', type: 'text', label: 'Título' }, { path: 'cta.text', type: 'textarea', label: 'Texto' }];
   const homePage = {
     id: 'home', group: 'Páginas', label: 'Inicio', icon: 'home', preview: 'index.html',
     sections: [
-      { title: 'Cabecera', help: 'Lo primero que se ve al entrar en la web.', fields: [
+      { id: 'hero', title: 'Cabecera', help: 'Lo primero que se ve: titular, botones y anillo de fotos.', fields: [
         { path: 'home.eyebrow', type: 'text', label: 'Antetítulo', help: 'Línea pequeña en verde encima del titular.' },
         { path: 'home.title', type: 'text', label: 'Titular' },
         { path: 'home.accent', type: 'accent', source: 'home.title', label: 'Palabras en verde', help: 'Pulsa las palabras del titular que quieres resaltar.' },
@@ -178,98 +213,160 @@
         { path: 'home.ctaPrimary', type: 'text', label: 'Botón de WhatsApp' },
         { path: 'home.ctaSecondary', type: 'text', label: 'Botón secundario' },
         { path: 'home.note', type: 'text', label: 'Nota bajo los botones' },
-        { path: 'home.ring', type: 'images', label: 'Fotos del anillo giratorio', help: 'Ocho fotos que giran a la derecha de la cabecera. Arrastra para cambiar el orden.', fixed: 8 },
+        { path: 'home.ring', type: 'images', label: 'Fotos del anillo giratorio', help: 'Ocho fotos que giran a la derecha. Arrastra para cambiar el orden.', fixed: 8 },
       ] },
-      { title: 'Ventajas', help: 'Franja azul con cuatro ventajas bajo la cabecera.', fields: [
+      { id: 'perks', title: 'Ventajas', help: 'Franja azul con cuatro ventajas (seguridad, puntualidad…).', fields: [
+        show('perks'),
         { path: 'home.perks', type: 'rows', label: 'Ventajas', cols: [{ type: 'icon', label: 'Icono' }, { type: 'text', label: 'Texto destacado' }, { type: 'text', label: 'Texto pequeño' }], fixed: 4 },
       ] },
-      { title: 'Bloque de servicios', fields: [
-        { path: 'home.servicesHead.eyebrow', type: 'text', label: 'Antetítulo' }, { path: 'home.servicesHead.title', type: 'text', label: 'Título' }, { path: 'home.servicesHead.lead', type: 'textarea', label: 'Texto' },
-        { note: 'Las tarjetas de cada servicio (foto, título y resumen) se editan en la página de cada servicio, apartado «Menú y tarjeta».' },
+      { id: 'services', title: 'Servicios', help: 'Título del bloque y tarjetas de los servicios.', fields: [
+        show('services'), ...head('home.servicesHead'), { path: 'home.servicesHead.lead', type: 'textarea', label: 'Texto' },
+        { path: 'home.servicesHead.tag', type: 'text', label: 'Etiqueta de la tarjeta grande' }, { path: 'home.servicesHead.more', type: 'text', label: 'Enlace de las tarjetas' },
+        { note: 'La foto y el texto de cada tarjeta se cambian aquí:' }, { type: 'serviceLinks', section: 'card' },
+        { note: 'Para ordenar u ocultar servicios:' }, { type: 'link', to: ['header', 'menu'], label: 'Ir a Cabecera y menú' },
       ] },
-      { title: 'Servicio destacado', help: 'Bloque con foto y vídeo dedicado a derribos.', fields: [
-        { path: 'home.star.eyebrow', type: 'text', label: 'Antetítulo' }, { path: 'home.star.title', type: 'text', label: 'Título' },
-        { path: 'home.star.image', type: 'image', label: 'Foto' }, { path: 'home.star.button', type: 'text', label: 'Texto del botón' },
-        { note: 'El texto y la lista de este bloque salen de la página «Derribos» (texto de cabecera y «Qué incluye»).' },
+      { id: 'star', title: 'Especialistas en derribos', help: 'Bloque con foto, vídeo, texto y lista de trabajos.', fields: [
+        show('star'), ...head('home.star'), { path: 'home.star.lead', type: 'textarea', label: 'Texto informativo' },
+        { path: 'home.star.list', type: 'list', label: 'Lista con marcas verdes', min: 1, max: 8 },
+        { path: 'home.star.button', type: 'text', label: 'Texto del botón' },
+        { path: 'home.star.image', type: 'image', label: 'Foto grande' }, { path: 'home.star.video', type: 'video', label: 'Vídeo pequeño sobre la foto', optional: true },
       ] },
-      { title: 'Galería en movimiento', help: 'Cinta de fotos que se desplaza sola.', fields: [
-        { path: 'home.gallery.eyebrow', type: 'text', label: 'Antetítulo' }, { path: 'home.gallery.title', type: 'text', label: 'Título' }, { path: 'home.gallery.lead', type: 'text', label: 'Texto' },
+      { id: 'steps', title: 'Cómo trabajamos', help: 'Los cuatro pasos, desde la primera llamada hasta el final.', fields: [
+        show('steps'), ...head('steps'),
+        { path: 'steps.items', type: 'rows', label: 'Pasos', cols: [{ type: 'icon', label: 'Icono' }, { type: 'text', label: 'Paso' }, { type: 'textarea', label: 'Descripción' }], fixed: 4 },
+      ] },
+      { id: 'gallery', title: 'Nuestro trabajo, en imágenes', help: 'Cinta de fotos que se desplaza sola.', fields: [
+        show('gallery'), ...head('home.gallery'), { path: 'home.gallery.lead', type: 'text', label: 'Texto' },
         { path: 'home.gallery.photos', type: 'images', label: 'Fotos de la cinta', min: 4, max: 20 },
       ] },
-      { title: 'Animación inicial', help: 'Presentación de unos 3 segundos al entrar en la web.', fields: [
+      { id: 'coverage', title: 'Cobertura', help: 'Bloque oscuro con el radar y las zonas de trabajo.', fields: [
+        show('coverage'), ...head('coverage'), { path: 'coverage.text', type: 'textarea', label: 'Texto', help: 'Este texto también sale en la página de Contacto.' },
+        { path: 'coverage.zones', type: 'list', label: 'Zonas', min: 1, max: 10 }, { path: 'coverage.button', type: 'text', label: 'Texto del botón' },
+        { path: 'coverage.message', type: 'textarea', label: 'Mensaje de WhatsApp', help: 'Lo que aparece escrito cuando el cliente pulsa el botón.' },
+      ] },
+      { id: 'cta', ed: 'cta/texto', title: 'Llamada final', help: 'Recuadro «¿Tienes una obra en mente?».', fields: [show('cta'), ...ctaFields, { note: 'El texto es el mismo en todas las páginas: si lo cambias aquí, cambia en todas.' }] },
+      { id: 'intro', title: 'Animación inicial', help: 'Presentación de unos 3 segundos al entrar en la web.', fields: [
         { path: 'home.intro.claim', type: 'list', label: 'Palabras bajo el logo', fixed: 3 },
         { path: 'home.intro.tiles', type: 'images', label: 'Mosaico de fotos', help: 'Quince fotos que forman el mosaico de fondo.', fixed: 15 },
         { action: 'intro' },
       ] },
+      seo('home'),
     ],
   };
   const servicePage = (s, i) => {
     const p = `services.${i}`;
     return {
-      id: s.slug, group: 'Servicios', label: s.nav, icon: s.icon, preview: `${s.slug}.html`,
+      id: s.slug, group: 'Servicios', label: toField(s.nav) + (s.hidden ? ' (oculto)' : ''), icon: s.icon, preview: `${s.slug}.html`,
       sections: [
-        { title: 'Menú y tarjeta', help: 'Cómo aparece este servicio en el menú y en las tarjetas de la portada.', fields: [
-          { path: `${p}.nav`, type: 'text', label: 'Nombre en el menú' }, { path: `${p}.title`, type: 'text', label: 'Título del servicio' },
-          { path: `${p}.short`, type: 'textarea', label: 'Resumen de la tarjeta' }, { path: `${p}.card`, type: 'image', label: 'Foto de la tarjeta' },
-          { path: `${p}.icon`, type: 'icon', label: 'Icono' },
-        ] },
-        { title: 'Cabecera', help: 'Parte superior de la página, con la foto grande.', fields: [
+        { id: 'hero', title: 'Cabecera', help: 'Parte superior, con la foto grande y el texto encima.', fields: [
+          { path: `${p}.title`, type: 'text', label: 'Título', help: 'También se usa en las tarjetas y en el pie.' },
           { path: `${p}.claim`, type: 'text', label: 'Antetítulo' }, { path: `${p}.lead`, type: 'textarea', label: 'Texto de presentación' },
           { path: `${p}.hero`, type: 'image', label: 'Foto de fondo' },
           { path: `${p}.design.align`, type: 'align', label: 'Posición del texto' },
           { path: `${p}.design`, type: 'focus', image: `${p}.hero`, label: 'Encuadre de la foto', help: 'Pulsa sobre la parte de la foto que siempre debe verse (en móvil se recorta más).' },
           { path: `${p}.design.shade`, type: 'range', min: 30, max: 130, step: 5, unit: '%', label: 'Oscurecer la foto', help: 'Más oscuro hace el texto más legible; más claro deja ver mejor la foto.' },
-          { path: `${p}.msg`, type: 'textarea', label: 'Mensaje de WhatsApp', help: 'Texto que aparece escrito cuando el cliente pulsa «Pedir presupuesto».' },
+          { path: `${p}.msg`, type: 'textarea', label: 'Mensaje de WhatsApp', help: 'Lo que aparece escrito cuando el cliente pulsa «Pedir presupuesto».' },
         ] },
-        { title: 'Animación de entrada', help: 'Elige una animación del catálogo y adapta sus textos y fotos. Dura 5 segundos como mucho.', fields: [
+        { id: 'fx', ed: `${s.slug}/hero`, title: 'Animación de entrada', help: 'Elige una animación del catálogo y adapta sus textos y fotos.', fields: [
           { path: `${p}.design.fx`, type: 'fx', service: i },
         ] },
-        { title: 'Qué hacemos', fields: [
+        { id: 'about', title: 'Qué hacemos', help: 'Explicación del servicio, foto y a quién va dirigido.', fields: [
           { path: `${p}.aboutTitle`, type: 'text', label: 'Título' }, { path: `${p}.about`, type: 'list', item: 'textarea', label: 'Párrafos', max: 5, min: 1 },
           { path: `${p}.aboutImg`, type: 'image', label: 'Foto' }, { path: `${p}.design.aboutSide`, type: 'side', label: 'Lado de la foto' },
           { path: `${p}.forWho`, type: 'list', label: 'Para quién', help: 'Etiquetas cortas.', max: 8 },
         ] },
-        { title: 'Qué incluye', fields: [
-          { path: `${p}.includes`, type: 'list', label: 'Lista corta', help: 'Se usa en la portada para el servicio destacado.', max: 10 },
+        { id: 'includes', title: 'Qué incluye', help: 'Tarjetas con icono de lo que entra en el servicio.', fields: [
           { path: `${p}.features`, type: 'rows', label: 'Tarjetas', cols: [{ type: 'icon', label: 'Icono' }, { type: 'text', label: 'Título' }, { type: 'textarea', label: 'Descripción' }], blank: ['check', 'Nuevo apartado', 'Descripción'], max: 9 },
         ] },
-        { title: 'Proceso', fields: [
+        { id: 'process', title: 'Cómo trabajamos', help: 'Los pasos de este servicio.', fields: [
+          { path: `${p}.processTitle`, type: 'text', label: 'Título' },
           { path: `${p}.process`, type: 'rows', label: 'Pasos', cols: [{ type: 'text', label: 'Paso' }, { type: 'textarea', label: 'Descripción' }], blank: ['Nuevo paso', 'Descripción'], max: 7, min: 2 },
         ] },
-        { title: 'Galería', fields: [
+        { id: 'gallery', title: 'Galería de fotos', help: 'Si la dejas sin fotos, el bloque no sale en la web.', fields: [
+          { path: `${p}.galleryTitle`, type: 'text', label: 'Título' }, { path: `${p}.galleryText`, type: 'text', label: 'Texto' },
           { path: `${p}.photos`, type: 'images', label: 'Fotos', help: 'La primera sale más grande. Arrastra para cambiar el orden.', max: 16 },
         ] },
-        { title: 'Preguntas frecuentes', fields: [
+        { id: 'videos', title: 'Vídeos', help: 'Si lo dejas sin vídeos, el bloque no sale en la web.', fields: [
+          { path: `${p}.videos`, type: 'rows', label: 'Vídeos', cols: [{ type: 'video', label: 'Vídeo' }, { type: 'text', label: 'Texto que se lee encima' }], pick: 'video', max: 6 },
+        ] },
+        { id: 'faq', title: 'Preguntas frecuentes', help: 'Añade aquí lo que más os preguntan los clientes.', fields: [
           { path: `${p}.faq`, type: 'rows', label: 'Preguntas', cols: [{ type: 'text', label: 'Pregunta' }, { type: 'textarea', label: 'Respuesta', help: 'Para enlazar otra página: <a href="contacto.html">texto</a>' }], blank: ['¿Nueva pregunta?', 'Respuesta'], max: 10 },
         ] },
+        { id: 'card', title: 'Menú y tarjeta', help: 'Cómo se ve este servicio en el menú y en las tarjetas de la portada.', fields: [
+          { path: `${p}.hidden`, type: 'toggle', invert: true, label: 'Mostrar este servicio en la web', help: 'Si lo apagas, no sale en el menú, las tarjetas ni el pie. Su página solo se abre con el enlace directo.' },
+          { path: `${p}.nav`, type: 'text', label: 'Nombre en el menú', help: 'Corto, para que quepa.' },
+          { path: `${p}.short`, type: 'textarea', label: 'Resumen de la tarjeta' }, { path: `${p}.card`, type: 'image', label: 'Foto de la tarjeta' },
+          { path: `${p}.icon`, type: 'icon', label: 'Icono en este panel' },
+        ] },
+        seo(p),
+        { id: 'others', link: ['serviceTexts', 'titulos'], title: 'Títulos comunes', help: '«Qué hacemos», «Qué incluye», «Lo que más nos preguntan»… Son iguales en todos los servicios.' },
       ],
     };
   };
+  const T = (k, label) => ({ path: `serviceTexts.${k}`, type: 'text', label });
+  const contactPage = { id: 'contact', group: 'Páginas', label: 'Contacto', icon: 'chat', preview: 'contacto.html', sections: [
+    { id: 'hero', title: 'Cabecera', help: 'Título y texto de la página.', fields: [...head('contactPage'), { path: 'contactPage.lead', type: 'textarea', label: 'Texto' }] },
+    { id: 'cards', title: 'Formas de contacto', help: 'Tarjetas de WhatsApp, teléfono, correos y zona de trabajo.', fields: [
+      { path: 'contactPage.waTitle', type: 'text', label: 'Título de WhatsApp' }, { path: 'contactPage.waText', type: 'text', label: 'Texto junto al número de WhatsApp' },
+      { path: 'contactPage.phoneTitle', type: 'text', label: 'Título del teléfono' }, { path: 'contactPage.mailTitle', type: 'text', label: 'Título del primer correo' }, { path: 'contactPage.mailTTitle', type: 'text', label: 'Título del segundo correo' },
+      { path: 'contactPage.zoneTitle', type: 'text', label: 'Título de la zona' }, { path: 'contactPage.zoneText', type: 'text', label: 'Texto de la zona' }, { path: 'contactPage.coverageTitle', type: 'text', label: 'Título de cobertura' },
+      { note: 'Los números y correos se cambian en Datos de empresa.' }, { type: 'link', to: ['company', 'contacto'], label: 'Ir a Datos de empresa' }, { type: 'link', to: ['home', 'coverage'], label: 'Ir al texto de Cobertura' },
+    ] },
+    { id: 'form', title: 'Asistente de consulta', help: 'Recuadro que prepara el mensaje del cliente. No guarda datos.', fields: [
+      { path: 'contactPage.formEyebrow', type: 'text', label: 'Antetítulo' }, { path: 'contactPage.formTitle', type: 'text', label: 'Título' },
+    ] },
+    seo('contactPage'),
+  ] };
   const commonPages = [
-    { id: 'common', group: 'Toda la web', label: 'Bloques comunes', icon: 'layers', preview: 'index.html', sections: [
-      { title: 'Cómo trabajamos', help: 'Los cuatro pasos de la portada.', fields: [
-        { path: 'steps.eyebrow', type: 'text', label: 'Antetítulo' }, { path: 'steps.title', type: 'text', label: 'Título' },
-        { path: 'steps.items', type: 'rows', label: 'Pasos', cols: [{ type: 'icon', label: 'Icono' }, { type: 'text', label: 'Paso' }, { type: 'textarea', label: 'Descripción' }], fixed: 4 },
+    { id: 'header', group: 'Toda la web', label: 'Cabecera y menú', icon: 'grid', preview: 'index.html', sections: [
+      { id: 'topbar', title: 'Barra superior', help: 'Línea fina de arriba, con la zona, el teléfono y el correo.', fields: [
+        { path: 'header.topbar', type: 'text', label: 'Texto de la izquierda' }, { note: 'El teléfono y el correo salen de Datos de empresa.' }, { type: 'link', to: ['company', 'contacto'], label: 'Ir a Datos de empresa' },
       ] },
-      { title: 'Cobertura', help: 'Bloque oscuro con el radar, en la portada. El texto también sale en Contacto.', fields: [
-        { path: 'coverage.eyebrow', type: 'text', label: 'Antetítulo' }, { path: 'coverage.title', type: 'text', label: 'Título' }, { path: 'coverage.text', type: 'textarea', label: 'Texto' },
-        { path: 'coverage.zones', type: 'list', label: 'Zonas', max: 10 }, { path: 'coverage.button', type: 'text', label: 'Texto del botón' },
-      ] },
-      { title: 'Llamada final', help: 'Recuadro «¿Tienes una obra en mente?» al final de las páginas.', fields: [
-        { path: 'cta.title', type: 'text', label: 'Título' }, { path: 'cta.text', type: 'textarea', label: 'Texto' },
+      { id: 'menu', title: 'Menú', help: 'Orden de los servicios, cuáles se ven y botón de presupuesto.', fields: [
+        { type: 'serviceOrder', label: 'Servicios', help: 'Usa las flechas para cambiar el orden y el interruptor para mostrar u ocultar.' },
+        { path: 'header.button', type: 'text', label: 'Botón del menú' }, { path: 'header.message', type: 'textarea', label: 'Mensaje general de WhatsApp', help: 'Lo que aparece escrito al pulsar los botones de WhatsApp que no son de un servicio concreto.' },
       ] },
     ] },
+    { id: 'footer', group: 'Toda la web', label: 'Pie de página', icon: 'layers', preview: 'index.html', sections: [
+      { id: 'marca', title: 'Texto y redes sociales', help: 'Primera columna: descripción, lema e iconos de redes.', fields: [
+        { path: 'footer.text', type: 'textarea', label: 'Descripción' }, { path: 'footer.motto', type: 'text', label: 'Lema' },
+        { path: 'footer.socialTitle', type: 'text', label: 'Título de las redes' },
+        { path: 'footer.social', type: 'rows', label: 'Redes sociales', help: 'Sin ninguna red, este apartado no sale en la web. Pega la dirección completa del perfil.', cols: [{ type: 'social', label: 'Red' }, { type: 'url', label: 'Dirección del perfil' }], blank: ['instagram', ''], max: 6 },
+      ] },
+      { id: 'servicios', title: 'Columna de servicios', help: 'La lista se rellena sola con los servicios visibles.', fields: [
+        { path: 'footer.servicesTitle', type: 'text', label: 'Título de la columna' }, { type: 'link', to: ['header', 'menu'], label: 'Ordenar u ocultar servicios' },
+      ] },
+      { id: 'enlaces', title: 'Columna de enlaces', help: 'Enlaces a otras páginas.', fields: [
+        { path: 'footer.linksTitle', type: 'text', label: 'Título de la columna' },
+        { path: 'footer.links', type: 'rows', label: 'Enlaces', cols: [{ type: 'text', label: 'Texto' }, { type: 'page', label: 'Página o dirección' }], blank: ['Contacto', 'contacto.html'], max: 8 },
+      ] },
+      { id: 'contacto', title: 'Columna de contacto', help: 'Teléfono, correos y zona de trabajo.', fields: [
+        { path: 'footer.contactTitle', type: 'text', label: 'Título de la columna' }, { path: 'footer.zone', type: 'text', label: 'Zona de trabajo', help: 'Si lo dejas vacío, no sale.' },
+        { type: 'link', to: ['company', 'contacto'], label: 'Cambiar teléfono y correos' },
+      ] },
+    ] },
+    { id: 'cta', group: 'Toda la web', label: 'Llamada final', icon: 'phone', preview: 'index.html', sections: [
+      { id: 'texto', title: 'Texto del recuadro', help: 'Recuadro «¿Tienes una obra en mente?» que cierra las páginas.', fields: ctaFields },
+    ] },
+    { id: 'serviceTexts', group: 'Toda la web', label: 'Títulos de servicios', icon: 'doc', preview: 'derribos-demoliciones.html', sections: [
+      { id: 'titulos', ed: 'derribos-demoliciones/about', title: 'Títulos de los bloques', help: 'Textos que se repiten en las páginas de todos los servicios.', fields: [
+        T('heroButton', 'Botón de la cabecera'), T('aboutEyebrow', 'Bloque «Qué hacemos»'), T('forWhoTitle', 'Título de «Para quién»'), T('includesEyebrow', 'Bloque «Qué incluye»'), T('includesTitle', 'Título de «Qué incluye»'), T('includesButton', 'Botón de «Qué incluye»'),
+        T('processEyebrow', 'Bloque de los pasos'), T('galleryEyebrow', 'Bloque de la galería'), T('videosEyebrow', 'Bloque de vídeos'), T('videosTitle', 'Título de vídeos'),
+      ] },
+      { id: 'preguntas', ed: 'derribos-demoliciones/faq', title: 'Textos de las preguntas', help: 'Lo que acompaña a la lista de preguntas frecuentes.', fields: [T('faqEyebrow', 'Antetítulo'), T('faqTitle', 'Título'), T('faqText', 'Texto'), T('faqButton', 'Botón')] },
+      { id: 'otros', title: 'Otros servicios', help: 'Bloque que enlaza con otros servicios al final.', fields: [T('othersEyebrow', 'Antetítulo'), T('othersTitle', 'Título')] },
+    ] },
     { id: 'company', group: 'Toda la web', label: 'Datos de empresa', icon: 'building', preview: 'contacto.html', sections: [
-      { title: 'Contacto', help: 'Aparecen en la cabecera, el pie, Contacto y los botones de llamar y WhatsApp.', fields: [
+      { id: 'contacto', ed: 'contact/cards', title: 'Teléfono y correos', help: 'Se usan en toda la web: cabecera, pie, Contacto y botones.', fields: [
         { path: 'company.phone', type: 'text', label: 'Teléfono (como se lee)', help: 'Ejemplo: +34 650 608 786' },
         { path: 'company.tel', type: 'text', label: 'Teléfono para llamar', help: 'Solo números, con +34 delante. Ejemplo: +34650608786' },
         { path: 'company.wa', type: 'text', label: 'Número de WhatsApp', help: 'Solo números, con 34 delante y sin +. Ejemplo: 34650608786' },
         { path: 'company.mail', type: 'text', label: 'Correo de servicios' }, { path: 'company.mailT', type: 'text', label: 'Correo de transportes' },
         { path: 'company.contact', type: 'text', label: 'Persona de contacto' },
       ] },
-      { title: 'Datos legales', help: 'Se usan en el pie y en los textos legales.', fields: [
+      { id: 'legal', title: 'Datos fiscales', help: 'La razón social y el NIF salen en el pie. La dirección solo sale en los textos legales.', fields: [
         { path: 'company.legal', type: 'text', label: 'Razón social' }, { path: 'company.nif', type: 'text', label: 'NIF' },
-        { path: 'company.street', type: 'text', label: 'Dirección' }, { path: 'company.cp', type: 'text', label: 'Código postal' },
+        { path: 'company.street', type: 'text', label: 'Domicilio fiscal' }, { path: 'company.cp', type: 'text', label: 'Código postal' },
         { path: 'company.city', type: 'text', label: 'Localidad' }, { path: 'company.province', type: 'text', label: 'Provincia' },
         { path: 'company.registry', type: 'text', label: 'Registro Mercantil' },
       ] },
@@ -280,9 +377,11 @@
     { id: 'history', group: 'Herramientas', label: 'Historial', icon: 'history', tool: true },
     { id: 'accounts', group: 'Herramientas', label: 'Cuentas', icon: 'users', tool: true },
   ];
-  const pages = () => [homePage, ...state.content.services.map(servicePage), ...commonPages, ...TOOLS];
+  const pages = () => [homePage, contactPage, ...state.content.services.map(servicePage), ...commonPages, ...TOOLS];
   const currentPage = () => pages().find(p => p.id === state.page) || homePage;
+  const currentSection = () => currentPage().sections?.find(s => s.id === state.section) || null;
   const imgByName = (n) => state.meta.images.find(i => i.name === n);
+  const videoName = (path) => String(path || '').split('/').pop().replace(/\.mp4$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
 
   /* ---------- Acceso ---------- */
   async function boot() {
@@ -325,12 +424,7 @@
 
   /* ---------- Estructura del panel ---------- */
   function renderShell() {
-    const nav = h('nav', { class: 'side', 'aria-label': 'Secciones del panel' });
-    let group = '';
-    for (const p of pages()) {
-      if (p.group !== group) { group = p.group; nav.append(h('p', { class: 'side__group' }, group)); }
-      nav.append(h('button', { type: 'button', class: 'side__item' + (p.id === state.page ? ' is-active' : ''), 'aria-current': p.id === state.page ? 'page' : null, onclick: () => go(p.id) }, svgIcon(p.icon), h('span', {}, p.label)));
-    }
+    const nav = h('nav', { class: 'side', id: 'side', 'aria-label': 'Secciones del panel' });
     const top = h('header', { class: 'top' },
       h('div', { class: 'top__brand' }, h('img', { src: '/assets/logo/logo-albor-blanco.webp', alt: '' }), h('span', {}, 'Panel de la web')),
       h('span', { id: 'status', class: 'status' }),
@@ -355,12 +449,48 @@
     const showing = $('#app').classList.contains('show-preview');
     $('#app').className = 'shell' + (currentPage().tool ? ' shell--wide' : '') + (showing && !currentPage().tool ? ' show-preview' : '');
     $('#app').replaceChildren(top, nav, main, preview);
+    stageObserver.disconnect(); stageObserver.observe($('.preview__stage'));
+    renderNav();
     renderPage();
     updateStatus();
     if (!currentPage().tool) refreshPreview();
   }
-  function go(id) { save(); state.page = id; renderShell(); }
-  function device(d) { state.device = d; $('#preview-frame').className = 'device-' + d; $$('.seg button').forEach((b, i) => b.classList.toggle('is-on', (i === 0) === (d === 'desktop'))); }
+  function renderNav() {
+    const box = h('div', { class: 'side__list' });
+    const item = (p, sec) => h('button', { type: 'button', class: (sec ? 'side__sub' : 'side__item') + ((sec ? sec.id === state.section : p.id === state.page && !state.section) ? ' is-active' : p.id === state.page && !sec ? ' is-open' : ''),
+      'aria-current': p.id === state.page && (sec ? sec.id === state.section : !state.section) ? 'page' : null, onclick: () => go(p.id, sec?.id) }, !sec && svgIcon(p.icon), h('span', {}, sec ? sec.title : p.label));
+    const draw = () => {
+      const q = norm(search.value.trim());
+      if (q.length > 1) {
+        const hits = pages().filter(p => p.sections).flatMap(p => p.sections.filter(s => s.fields && norm(sectionText(p, s)).includes(q)).map(s => [p, s]));
+        fill(box, h('p', { class: 'side__group' }, hits.length ? 'Resultados' : 'Nada con ese texto'), hits.slice(0, 30).map(([p, s]) => h('button', { type: 'button', class: 'side__item side__hit', onclick: () => go(p.id, s.id) }, h('span', {}, s.title, h('small', {}, p.label)))));
+        return;
+      }
+      let group = '';
+      fill(box, pages().map(p => [p.group !== group && h('p', { class: 'side__group' }, group = p.group), item(p),
+        p.id === state.page && p.sections && h('div', { class: 'side__subs' }, p.sections.filter(s => !s.link).map(s => item(p, s)))]));
+    };
+    const search = h('input', { type: 'search', class: 'side__search', placeholder: '¿Qué quieres cambiar?', 'aria-label': 'Buscar un texto o apartado', oninput: draw });
+    fill($('#side'), search, box); draw();
+  }
+  const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Texto en el que busca el buscador: título del apartado, nombres de los campos y contenido actual.
+  const sectionText = (p, s) => [p.label, s.title, s.help, ...s.fields.flatMap(f => [f.label, f.path && !f.path.endsWith('.design') && JSON.stringify(get(f.path) ?? '')])].filter(Boolean).join(' ');
+  function go(id, section = null) {
+    save();
+    const same = state.page === id && !currentPage().tool;
+    state.page = id; state.section = section;
+    if (same) { renderNav(); renderPage(); focusPreview(); } else renderShell();
+    $('#editor').scrollTop = 0;
+  }
+  // En modo ordenador la web se dibuja a 1280 px de ancho y se reduce para que quepa.
+  function fitPreview() {
+    const f = $('#preview-frame'), st = $('.preview__stage'); if (!f || !st) return;
+    const k = state.device === 'desktop' ? Math.min(1, st.clientWidth / 1280) : 1;
+    f.style.cssText = k < 1 ? `width:1280px;height:${st.clientHeight / k}px;transform:scale(${k})` : '';
+  }
+  const stageObserver = new ResizeObserver(fitPreview);
+  function device(d) { state.device = d; $('#preview-frame').className = 'device-' + d; fitPreview(); setTimeout(() => focusPreview(), 300); $$('.seg button').forEach((b, i) => b.classList.toggle('is-on', (i === 0) === (d === 'desktop'))); }
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
   async function publish() {
@@ -395,25 +525,37 @@
     });
   }
 
-  /* ---------- Página del editor ---------- */
+  /* ---------- Página del editor ----------
+     Sin apartado elegido se ve la lista de bloques de la página; con uno elegido, solo sus campos. */
   function renderPage() {
-    const p = currentPage();
+    const p = currentPage(), sec = currentSection();
     const ed = $('#editor');
     if (p.tool) { ed.replaceChildren(TOOL_VIEWS[p.id]()); return; }
-    ed.replaceChildren(
-      h('div', { class: 'editor__head' }, h('h1', {}, p.label), h('p', { class: 'muted' }, 'Los cambios se guardan solos como borrador. Pulsa «Publicar» cuando quieras que se vean en la web.')),
-      ...p.sections.map((sec, i) => h('details', { class: 'card', open: isOpen(p.id, i), ontoggle: (e) => setOpen(p.id, i, e.currentTarget.open) },
-        h('summary', {}, h('span', { class: 'card__title' }, sec.title), sec.help && h('span', { class: 'card__help' }, sec.help)),
-        h('div', { class: 'card__body' }, sec.fields.map(renderField)))));
+    if (!sec) {
+      fill(ed,
+        h('div', { class: 'editor__head' }, h('h1', {}, p.label), h('p', { class: 'muted' }, 'Elige el bloque que quieres cambiar. Están en el mismo orden que en la web. También puedes pulsar directamente sobre la vista previa.')),
+        h('div', { class: 'blocks' }, p.sections.map((s, i) => h('button', { type: 'button', class: 'block', onclick: () => s.link ? go(...s.link) : go(p.id, s.id) },
+          h('span', { class: 'block__num' }, i + 1), h('span', { class: 'block__text' }, h('strong', {}, s.title), h('span', {}, s.help)),
+          s.fields?.some(f => f.type === 'toggle' && !toggleOn(f)) && h('span', { class: 'block__off' }, 'Oculto'), svgIcon('right')))));
+      return;
+    }
+    const list = p.sections.filter(s => !s.link), k = list.indexOf(sec);
+    const jump = (s, dir) => s ? h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => go(p.id, s.id) }, dir < 0 && svgIcon('left'), s.title, dir > 0 && svgIcon('right')) : h('span');
+    fill(ed,
+      h('div', { class: 'crumbs' }, h('button', { type: 'button', onclick: () => go(p.id) }, svgIcon('left'), 'Todos los bloques de ' + p.label)),
+      h('div', { class: 'editor__head' }, h('h1', {}, sec.title), h('p', { class: 'muted' }, sec.help)),
+      h('div', { class: 'card card--plain card__fields' }, sec.fields.map(renderField)),
+      h('div', { class: 'jump' }, jump(list[k - 1], -1), jump(list[k + 1], 1)));
   }
 
-  // Recuerda qué apartados están abiertos al volver a dibujar la página.
-  const opened = {};
-  const isOpen = (id, i) => (opened[id] ? opened[id].has(i) : i === 0);
-  const setOpen = (id, i, on) => { opened[id] ||= new Set([0]); on ? opened[id].add(i) : opened[id].delete(i); };
-
+  const toggleOn = (f) => f.invert ? !get(f.path) : get(f.path) !== false;
   const fieldWrap = (f, control, extraClass = '') => h('div', { class: 'field ' + extraClass },
-    f.label && h('label', { class: 'field__label' }, f.label), f.help && h('p', { class: 'field__help' }, f.help), control);
+    f.label && h('span', { class: 'field__label' }, f.label), f.help && h('p', { class: 'field__help' }, f.help), control);
+
+  function switchBox(on, label, onChange) {
+    return h('label', { class: 'switch' }, h('input', { type: 'checkbox', role: 'switch', checked: on, onchange: (e) => onChange(e.target.checked) }), h('span', { class: 'switch__track' }), h('span', {}, label));
+  }
+  const pageLink = (page, section, label) => h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => go(page, section) }, label, svgIcon('right'));
 
   function renderField(f) {
     if (f.note) return h('p', { class: 'note' }, f.note);
@@ -435,6 +577,17 @@
     accent: (f) => fieldWrap(f, accentPicker(f)),
     focus: (f) => fieldWrap(f, focusPicker(f)),
     fx: (f) => fxPicker(f),
+    toggle: (f) => h('div', { class: 'field' }, switchBox(toggleOn(f), f.label, (on) => { set(f.path, f.invert ? !on : on); renderNav(); }), f.help && h('p', { class: 'field__help' }, f.help)),
+    video: (f) => fieldWrap(f, videoSlot(get(f.path), v => { set(f.path, v); renderPage(); }, f.optional)),
+    link: (f) => pageLink(...f.to, f.label),
+    serviceLinks: (f) => h('div', { class: 'chips' }, state.content.services.map(s => pageLink(s.slug, f.section, toField(s.nav)))),
+    serviceOrder: (f) => {
+      const wrap = h('div', { class: 'list' });
+      const write = (a) => { set('services', a); renderNav(); };
+      const draw = () => { const arr = state.content.services; fill(wrap, arr.map((s, i) => h('div', { class: 'list__row list__row--box' },
+        switchBox(!s.hidden, toField(s.nav), (on) => { set(`services.${i}.hidden`, !on); renderNav(); }), rowTools({ fixed: true }, arr, i, () => state.content.services, write, draw)))); };
+      draw(); return fieldWrap(f, wrap);
+    },
   };
 
   function textInput(value, onInput, props = {}) { return h('input', { type: 'text', value: toField(value), oninput: (e) => onInput(e.target.value), ...props }); }
@@ -519,13 +672,74 @@
               : c.type === 'color' ? h('input', { type: 'color', value: v, oninput: (e) => upd(j, e.target.value) })
               : c.type === 'number' ? h('input', { type: 'number', min: 0, max: 100, value: v, oninput: (e) => upd(j, +e.target.value) })
               : c.type === 'range' ? rangeInput(c, v, (x) => upd(j, x))
+              : c.type === 'video' ? videoSlot(v, (x) => { upd(j, x); draw(); })
+              : c.type === 'social' ? selectInput(Object.entries(state.meta.social), v, (x) => upd(j, x))
+              : c.type === 'page' ? pageInput(v, (x) => upd(j, x))
+              : c.type === 'url' ? textInput(v, (x) => upd(j, x.trim()), { type: 'url', placeholder: 'https://' })
               : textInput(v, (x) => upd(j, x));
             return h('div', { class: 'rows__cell rows__cell--' + c.type }, h('span', { class: 'rows__label' }, c.label), c.help && h('span', { class: 'field__help' }, c.help), ctl);
           })),
           rowTools(f, arr, i, read, write, draw));
-      }), !f.fixed && (!f.max || arr.length < f.max) && h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => { write([...clone(read() || []), clone(f.blank)]); draw(); } }, svgIcon('plus'), 'Añadir'));
+      }), !f.fixed && (!f.max || arr.length < f.max) && h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: async () => { let row = clone(f.blank || []); if (f.pick === 'video') { const v = await pickVideo(); if (!v) return; row = [v, videoName(v)]; } write([...clone(read() || []), row]); draw(); } }, svgIcon('plus'), 'Añadir'));
     };
     draw(); return wrap;
+  }
+
+  function selectInput(opts, value, onPick) { return h('select', { onchange: (e) => onPick(e.target.value) }, opts.map(([v, l]) => h('option', { value: v, selected: v === value }, l))); }
+  // Página de la web o dirección externa.
+  function pageInput(value, onPick) {
+    const own = [['index.html', 'Inicio'], ...state.content.services.map(s => [s.slug + '.html', toField(s.title)]), ['contacto.html', 'Contacto'], ['guia-estilo.html', 'Guía de estilo (demo)']];
+    const isOwn = own.some(o => o[0] === value);
+    const ext = textInput(isOwn ? '' : value, (v) => onPick(v.trim()), { placeholder: 'https://', hidden: isOwn, 'aria-label': 'Dirección' });
+    return h('div', { class: 'list' }, selectInput([...own, ['', 'Otra dirección…']], isOwn ? value : '', (v) => { ext.hidden = v !== ''; if (v) onPick(v); else ext.focus(); }), ext);
+  }
+
+  /* Vídeos */
+  function videoSlot(value, onPick, optional) {
+    return h('div', { class: 'imgslot' }, h('div', { class: 'imgslot__img' }, value ? h('video', { src: '/assets/video/' + value + '#t=0.1', muted: true, playsInline: true, preload: 'metadata', controls: true }) : h('span', { class: 'thumb--missing' }, 'Sin vídeo')),
+      h('div', {}, h('p', { class: 'small muted' }, value ? videoName(value) : 'No se muestra ningún vídeo'),
+        h('div', { class: 'chips' }, h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: async () => { const v = await pickVideo(); if (v) onPick(v); } }, svgIcon('play'), value ? 'Cambiar vídeo' : 'Elegir vídeo'),
+          optional && value && h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => onPick('') }, 'Quitar'))));
+  }
+  function pickVideo() {
+    return new Promise((resolve) => {
+      let chosen = null;
+      const grid = h('div', { class: 'library__grid library__grid--video' });
+      const done = h('button', { type: 'button', class: 'btn btn--primary', disabled: true, onclick: () => { resolve(chosen); d.close(); } }, 'Usar este vídeo');
+      const draw = () => fill(grid, state.meta.videos.map(v => h('button', { type: 'button', class: 'library__video' + (v.path === chosen ? ' is-on' : ''), 'aria-pressed': String(v.path === chosen),
+        onclick: (e) => { chosen = v.path; done.disabled = false; $$('.library__video', grid).forEach(b => { b.classList.toggle('is-on', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); const vid = $('video', b); b === e.currentTarget ? vid.play().catch(() => {}) : vid.pause(); }); } },
+        h('video', { src: '/assets/video/' + v.path + '#t=0.1', muted: true, loop: true, playsInline: true, preload: 'metadata' }), v.uploaded && h('span', { class: 'badge' }, 'Subido'), h('span', {}, videoName(v.path)))));
+      const d = h('dialog', { class: 'dialog dialog--wide library' },
+        h('div', { class: 'library__head' }, h('h2', {}, 'Elige un vídeo'), videoUploader((v) => { chosen = v.path; done.disabled = false; draw(); })),
+        h('p', { class: 'muted small' }, 'Vídeos MP4 de hasta 40 MB. Cuanto más cortos, antes carga la web: lo ideal son 10-20 segundos.'),
+        grid, h('div', { class: 'dialog__actions' }, h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => d.close() }, 'Cancelar'), done));
+      d.addEventListener('close', () => { d.remove(); resolve(null); });
+      document.body.append(d); d.showModal(); draw();
+    });
+  }
+  // Comprueba que el navegador puede reproducirlo (los móviles a veces graban en un formato que otros no abren).
+  const canPlay = (file) => new Promise((res) => {
+    const v = document.createElement('video'), url = URL.createObjectURL(file);
+    const end = (ok) => { clearTimeout(t); URL.revokeObjectURL(url); res(ok); };
+    const t = setTimeout(() => end(false), 10000);
+    v.muted = true; v.preload = 'auto'; v.onloadeddata = () => end(v.videoWidth > 0); v.onerror = () => end(false); v.src = url;
+  });
+  function videoUploader(onDone) {
+    const label = h('span', {}, 'Subir vídeo');
+    const input = h('input', { type: 'file', accept: 'video/mp4', hidden: true, onchange: async () => {
+      const file = input.files[0]; input.value = ''; if (!file) return;
+      if (file.size > 40 * 1024 * 1024) { toast('El vídeo pesa demasiado (máximo 40 MB). Recórtalo antes de subirlo.', 'error'); return; }
+      btn.disabled = true; label.textContent = 'Subiendo…';
+      try {
+        if (!await canPlay(file)) throw new Error('Este vídeo no se puede ver en el navegador. Expórtalo como MP4 (H.264) y vuelve a probar.');
+        const res = await fetch('/api/videos?name=' + encodeURIComponent(file.name.replace(/\.[^.]+$/, '')), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'video/mp4', 'X-CSRF-Token': state.csrf }, body: file });
+        const out = await res.json().catch(() => ({})); if (!res.ok) throw new Error(out.error || 'No se ha podido subir el vídeo.');
+        state.meta.videos.push(out.video); toast('Vídeo subido.'); onDone(out.video);
+      } catch (e) { toast(e.message, 'error'); }
+      btn.disabled = false; label.textContent = 'Subir vídeo';
+    } });
+    const btn = h('button', { type: 'button', class: 'btn btn--primary btn--sm', onclick: () => input.click() }, svgIcon('upload'), label);
+    return h('span', {}, btn, input);
   }
 
   /* Fotos */

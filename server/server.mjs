@@ -7,11 +7,11 @@
 // pasa el borrador a content/site.json y regenera web/.
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat, readdir, rm, copyFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, createReadStream } from 'node:fs';
 import { join, normalize, extname, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import * as auth from './db.mjs';
-import { P as ICONS } from '../tools/icons.mjs';
+import { P as ICONS, SOCIAL } from '../tools/icons.mjs';
 
 const { ROOT, DATA } = auth;
 const WEB = join(ROOT, 'web');
@@ -23,16 +23,19 @@ const DRAFT = join(DATA, 'draft.json');
 const PREVIEW = join(DATA, 'preview');
 const HISTORY = join(DATA, 'history');
 const UPLOADS = join(WEB, 'assets', 'img', 'subidas');
+const VIDEOS = join(WEB, 'assets', 'video');
+const MAX_VIDEO = 40 * 1024 * 1024;
 const PORT = +(process.env.ALBOR_PORT || 8790);
 const HTTPS = process.env.ALBOR_HTTPS === '1';
 await mkdir(HISTORY, { recursive: true });
 await mkdir(join(UPLOADS, 'thumbs'), { recursive: true });
+await mkdir(join(VIDEOS, 'subidos'), { recursive: true });
 if (!existsSync(SITE)) await copyFile(join(ROOT, 'content', 'site.json'), SITE);
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon', '.mp4': 'video/mp4',
   '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
-const ADMIN_CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'";
+const ADMIN_CSP = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'";
 
 /* ---------- Utilidades HTTP ---------- */
 const send = (res, code, body, headers = {}) => { res.writeHead(code, headers); res.end(body); };
@@ -55,15 +58,24 @@ async function body(req, limit) {
 }
 
 // Sirve un archivo de una carpeta sin dejar salir de ella.
-async function serveFile(res, base, rel, extra = {}) {
+async function serveFile(res, base, rel, extra = {}, range = '') {
   const file = normalize(join(base, rel));
   if (!file.startsWith(base + sep) && file !== base) return false;
   if (rel.split('/').some(p => p.startsWith('.'))) return false;
   let st; try { st = await stat(file); } catch { return false; }
-  if (st.isDirectory()) return serveFile(res, base, rel.replace(/\/?$/, '/index.html'), extra);
+  if (st.isDirectory()) return serveFile(res, base, rel.replace(/\/?$/, '/index.html'), extra, range);
   const type = MIME[extname(file).toLowerCase()] || 'application/octet-stream';
   const cache = type.startsWith('text/html') ? 'no-cache' : (/\?v=|\/assets\//.test(rel) ? 'public, max-age=604800' : 'public, max-age=3600');
-  res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', ...extra });
+  // Los vídeos se sirven por tramos: Safari lo exige para reproducirlos.
+  const m = type.startsWith('video/') && /^bytes=(\d*)-(\d*)$/.exec(range || '');
+  if (m && (m[1] || m[2])) {
+    const start = m[1] ? +m[1] : Math.max(0, st.size - +m[2]); const end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
+    if (start > end) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); res.end(); return true; }
+    res.writeHead(206, { 'Content-Type': type, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Accept-Ranges': 'bytes', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', ...extra });
+    createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
+    return true;
+  }
+  res.writeHead(200, { 'Content-Type': type, ...(type.startsWith('video/') ? { 'Accept-Ranges': 'bytes' } : {}), 'Content-Length': st.size, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(await readFile(file));
   return true;
 }
@@ -71,7 +83,24 @@ async function serveFile(res, base, rel, extra = {}) {
 /* ---------- Contenido ---------- */
 const readJson = async (f) => JSON.parse(await readFile(f, 'utf8'));
 const media = JSON.parse(readFileSync(join(ROOT, 'tools', 'media.json'), 'utf8'));
+const BASE = JSON.parse(readFileSync(join(ROOT, 'content', 'site.json'), 'utf8'));
+// Completa con los valores del repositorio los campos que falten en un contenido de una versión anterior.
+function fillMissing(c, base = BASE) {
+  for (const [k, v] of Object.entries(base)) {
+    if (c[k] === undefined) c[k] = structuredClone(v);
+    else if (v && typeof v === 'object' && !Array.isArray(v) && c[k] && typeof c[k] === 'object' && k !== 'images') fillMissing(c[k], v);
+  }
+  if (base === BASE) for (const s of c.services) { const b = BASE.services.find(x => x.slug === s.slug); if (b) for (const k of ['processTitle', 'galleryTitle', 'galleryText', 'seo', 'hidden', 'videos', 'photos']) if (s[k] === undefined) s[k] = structuredClone(b[k]); }
+  return c;
+}
 async function draftOrSite() { return existsSync(DRAFT) ? readJson(DRAFT) : readJson(SITE); }
+
+// Vídeos disponibles: los de web/assets/video/ (los subidos desde el panel van a «subidos»).
+async function videoList() {
+  const out = [];
+  for (const d of await readdir(VIDEOS, { withFileTypes: true })) if (d.isDirectory()) for (const f of await readdir(join(VIDEOS, d.name))) if (f.endsWith('.mp4')) out.push({ path: `${d.name}/${f}`, cat: d.name, uploaded: d.name === 'subidos' });
+  return out;
+}
 
 // Fotos disponibles: las del inventario (sin las excluidas ni los carteles) más las subidas desde el panel.
 function imageList(content) {
@@ -104,7 +133,7 @@ function cleanText(s) {
 }
 const plainAlt = (t) => String(t ?? '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 300);
 // Recorre el contenido y limpia los textos. Los campos de esta lista se usan como datos, no como HTML.
-const PLAIN = new Set(['msg', 'slug', 'icon', 'mail', 'tel', 'wa', 'align', 'aboutSide', 'fx', 'in', 'out', 'name', 'cat']);
+const PLAIN = new Set(['msg', 'message', 'video', 'slug', 'icon', 'mail', 'tel', 'wa', 'align', 'aboutSide', 'fx', 'in', 'out', 'name', 'cat']);
 function clean(v, key) {
   if (typeof v === 'string') return PLAIN.has(key) ? v.replace(/[<>"]/g, '').slice(0, 2000) : cleanText(v);
   if (Array.isArray(v)) return v.map(x => clean(x, key));
@@ -114,10 +143,12 @@ function clean(v, key) {
   return undefined;
 }
 // Comprueba que el contenido tiene la forma esperada antes de guardarlo.
-function validate(content, current) {
+async function validate(content, current) {
   const c = clean(content);
-  for (const k of ['company', 'home', 'steps', 'coverage', 'cta', 'services', 'images']) if (!c[k] || typeof c[k] !== 'object') fail(400, `Falta el apartado «${k}».`);
-  if (c.services.map(s => s.slug).join() !== current.services.map(s => s.slug).join()) fail(400, 'No se pueden añadir ni quitar servicios desde el panel.');
+  for (const k of ['company', 'header', 'home', 'steps', 'coverage', 'cta', 'services', 'serviceTexts', 'contactPage', 'footer', 'images']) if (!c[k] || typeof c[k] !== 'object') fail(400, `Falta el apartado «${k}».`);
+  const slugs = (x) => x.services.map(s => s.slug).sort().join();
+  if (slugs(c) !== slugs(current)) fail(400, 'Los servicios no coinciden con los de la web actual: desde el panel se pueden ordenar y ocultar, pero no añadir ni quitar.');
+  if (c.services.every(s => s.hidden)) fail(400, 'Tiene que quedar al menos un servicio visible.');
   if (!auth.validEmail(c.company.mail) || !auth.validEmail(c.company.mailT)) fail(400, 'Revisa los correos de la empresa.');
   if (!/^\+?\d{6,15}$/.test(c.company.tel) || !/^\d{6,15}$/.test(c.company.wa)) fail(400, 'El teléfono y el WhatsApp solo pueden llevar números (el teléfono puede empezar por +).');
   // Las descripciones de las fotos van dentro de un atributo: sin etiquetas.
@@ -133,6 +164,16 @@ function validate(content, current) {
     for (const [k, min, max, def] of [['focusX', 0, 100, 50], ['focusY', 0, 100, 50], ['shade', 30, 130, 100]]) d[k] = Number.isFinite(d[k]) ? Math.min(max, Math.max(min, Math.round(d[k]))) : def;
     for (const m of s.fxData?.sort?.materials || []) if (!/^#[0-9a-f]{6}$/i.test(m[1])) fail(400, `El color de «${m[0]}» no es válido.`);
   }
+  // Enlaces del pie y redes sociales
+  for (const [t, u] of c.footer.links) if (!SAFE_HREF.test(String(u))) fail(400, `El enlace «${t}» del pie no es válido. Usa una página de la web (contacto.html) o una dirección que empiece por https://`);
+  for (const [n, u] of c.footer.social) {
+    if (!Object.hasOwn(SOCIAL, n)) fail(400, 'Red social no válida.');
+    if (u && !/^https:\/\/[^\s"<>]+\.[^\s"<>]+$/.test(String(u))) fail(400, `Escribe la dirección completa del perfil de ${SOCIAL[n]}, empezando por https://`);
+  }
+  // Vídeos
+  const vids = new Set((await videoList()).map(v => v.path));
+  for (const v of [c.home.star.video, ...c.services.flatMap(s => s.videos.map(x => x[0]))]) if (v && !vids.has(v)) fail(400, `No existe el vídeo «${v}».`);
+  if (c.services.some(s => s.videos.some(x => !x[0]))) fail(400, 'Hay un vídeo sin elegir.');
   const missing = imgs.filter(n => !names.has(n));
   if (missing.length) fail(400, `Hay fotos que no existen: ${[...new Set(missing)].join(', ')}`);
   if (c.home.ring.length !== 8) fail(400, 'El anillo de la portada necesita exactamente 8 fotos.');
@@ -144,7 +185,7 @@ function validate(content, current) {
 let queue = Promise.resolve();
 function build(contentFile, outDir) {
   const run = () => new Promise((resolve, reject) => {
-    const p = spawn(process.execPath, [join(ROOT, 'tools', 'build.mjs')], { env: { ...process.env, ALBOR_CONTENT: contentFile, ALBOR_OUT: outDir } });
+    const p = spawn(process.execPath, [join(ROOT, 'tools', 'build.mjs')], { env: { ...process.env, ALBOR_CONTENT: contentFile, ALBOR_OUT: outDir, ALBOR_PREVIEW: outDir === PREVIEW ? '1' : '' } });
     let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
     p.on('close', code => code === 0 ? resolve(log) : reject(new HttpError(500, 'No se pudo generar la web: ' + (log.split('\n').find(l => /Error/.test(l)) || log))));
   });
@@ -188,7 +229,7 @@ async function api(req, res, path) {
 
   if (path === '/api/meta' && method === 'GET') {
     const content = await draftOrSite();
-    return json(res, 200, { icons: ICONS, images: imageList(content) });
+    return json(res, 200, { icons: ICONS, images: imageList(content), videos: await videoList(), social: SOCIAL });
   }
   if (path === '/api/content' && method === 'GET') {
     const draft = existsSync(DRAFT);
@@ -196,7 +237,7 @@ async function api(req, res, path) {
   }
   if (path === '/api/content' && method === 'PUT') {
     const { content } = await body(req, 3_000_000);
-    const c = validate(content, await readJson(SITE));
+    const c = await validate(content, await readJson(SITE));
     await writeFile(DRAFT, JSON.stringify(c, null, 1) + '\n');
     return json(res, 200, { ok: true, content: c });
   }
@@ -208,7 +249,7 @@ async function api(req, res, path) {
   }
   if (path === '/api/publish' && method === 'POST') {
     if (!existsSync(DRAFT)) fail(400, 'No hay cambios pendientes de publicar.');
-    validate(await readJson(DRAFT), await readJson(SITE));
+    await validate(await readJson(DRAFT), await readJson(SITE));
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     await copyFile(SITE, join(HISTORY, `${stamp}.json`));
     await writeFile(join(HISTORY, `${stamp}.meta.json`), JSON.stringify({ by: session.admin.name, at: Date.now() }));
@@ -232,7 +273,8 @@ async function api(req, res, path) {
     const { id } = await body(req, 1000);
     if (!/^[\w-]+$/.test(String(id))) fail(400, 'Versión no válida.');
     const f = join(HISTORY, `${id}.json`); if (!existsSync(f)) fail(404, 'No existe esa versión.');
-    await copyFile(f, DRAFT);
+    const c = await validate(fillMissing(await readJson(f)), await readJson(SITE));
+    await writeFile(DRAFT, JSON.stringify(c, null, 1) + '\n');
     return json(res, 200, { ok: true });
   }
 
@@ -253,6 +295,19 @@ async function api(req, res, path) {
     content.images.alt[name] = plainAlt(b.alt);
     await writeFile(DRAFT, JSON.stringify(content, null, 1) + '\n');
     return json(res, 200, { ok: true, image: imageList(content).find(i => i.name === name), content });
+  }
+
+  // Subida de vídeos: llega el archivo MP4 tal cual (sin convertir).
+  if (path === '/api/videos' && method === 'POST') {
+    const slug = String(new URL(req.url, 'http://x').searchParams.get('name') || 'video').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'video';
+    if (+req.headers['content-length'] > MAX_VIDEO) fail(413, 'El vídeo pesa demasiado (máximo 40 MB).');
+    const chunks = []; let size = 0;
+    for await (const c of req) { size += c.length; if (size > MAX_VIDEO) fail(413, 'El vídeo pesa demasiado (máximo 40 MB).'); chunks.push(c); }
+    const buf = Buffer.concat(chunks);
+    if (buf.length < 12 || buf.toString('latin1', 4, 8) !== 'ftyp') fail(400, 'El archivo no es un vídeo MP4.');
+    let name = slug, n = 2; while (existsSync(join(VIDEOS, 'subidos', `${name}.mp4`))) name = `${slug}-${n++}`;
+    await writeFile(join(VIDEOS, 'subidos', `${name}.mp4`), buf);
+    return json(res, 200, { ok: true, video: { path: `subidos/${name}.mp4`, cat: 'subidos', uploaded: true } });
   }
 
   // Cuentas de administración
@@ -291,7 +346,7 @@ const server = createServer(async (req, res) => {
       const rel = path.slice('/admin/preview/'.length) || 'index.html';
       const h = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'SAMEORIGIN' };
       if (rel.endsWith('.html') && await serveFile(res, PREVIEW, rel, h)) return;
-      if (await serveFile(res, WEB, rel, h)) return;
+      if (await serveFile(res, WEB, rel, h, req.headers.range)) return;
       return send(res, 404, 'No encontrado');
     }
     if (path.startsWith('/admin/')) {
@@ -300,7 +355,7 @@ const server = createServer(async (req, res) => {
       return send(res, 404, 'No encontrado');
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, '');
-    if (await serveFile(res, WEB, path.slice(1) || 'index.html')) return;
+    if (await serveFile(res, WEB, path.slice(1) || 'index.html', {}, req.headers.range)) return;
     const nf = await readFile(join(WEB, '404.html')).catch(() => 'No encontrado');
     return send(res, 404, nf, { 'Content-Type': 'text/html; charset=utf-8' });
   } catch (e) {
@@ -309,6 +364,11 @@ const server = createServer(async (req, res) => {
     return json(res, 500, { error: 'Error interno del servidor.' });
   }
 });
+// Si el contenido o el borrador son de una versión anterior, se completan los campos nuevos.
+for (const f of [SITE, DRAFT]) if (existsSync(f)) {
+  const c = await readJson(f); const before = JSON.stringify(c); fillMissing(c);
+  if (JSON.stringify(c) !== before) await writeFile(f, JSON.stringify(c, null, 1) + '\n');
+}
 // Al arrancar, la web pública se regenera con el contenido publicado.
 await build(SITE, WEB).catch(e => console.error(e.message));
 server.listen(PORT, () => {
