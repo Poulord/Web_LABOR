@@ -70,7 +70,7 @@ docker build -f Dockerfile.panel -t albor-panel .
 ```
 
 ```powershell
-docker run -d --name albor -p 8790:8790 -v albor-datos:/app/data -v albor-fotos:/app/web/assets/img/subidas -e ALBOR_HTTPS=1 albor-panel
+docker run -d --name albor -p 8790:8790 -v albor-datos:/app/data -v albor-fotos:/app/web/assets/img/subidas -v albor-videos:/app/web/assets/video/subidos -e ALBOR_HTTPS=1 albor-panel
 ```
 
 ```powershell
@@ -78,7 +78,7 @@ docker exec -it albor npm run admin:crear
 ```
 
 - Pon delante un proxy con HTTPS: Caddy, nginx o el del proveedor.
-- Los dos volúmenes guardan las cuentas, el contenido publicado, el historial y las fotos subidas.
+- Los tres volúmenes guardan las cuentas, el contenido publicado, el historial, y las fotos y los vídeos subidos.
 - Más detalles en [docs/03_Panel_Admin.md](docs/03_Panel_Admin.md).
 
 ## Modificar el contenido
@@ -95,6 +95,6 @@ El script avisa si alguna imagen o enlace local no existe. Los estilos (`web/css
 
 - [ ] Alojar las fuentes Barlow en el propio servidor, en lugar de Google Fonts (RGPD).
 - [ ] Revisar los textos legales con una asesoría y completar el tomo y el folio del registro.
-- [ ] Confirmar el servicio de Limpiezas y desbroces.
+- [ ] Poner fotos reales de parcelas y desbroces en «Otras soluciones».
 - [ ] Pedir el logo en vectorial.
 - [ ] Poner `DEMO = false`, conectar el dominio (albor2026.com) y añadir `sitemap.xml`.

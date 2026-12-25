@@ -8,10 +8,12 @@ El panel permite cambiar la web sin programar: textos, fotos, colocación de ele
 
 1. Entra en `https://<tu-dominio>/admin/` con tu correo y contraseña.
 2. En la columna de la izquierda elige qué quieres cambiar:
-   - **Inicio** y cada **servicio**.
-   - **Bloques comunes**: «Cómo trabajamos», «Cobertura» y la llamada final.
-   - **Datos de empresa**: teléfono, WhatsApp, correos y datos legales.
-3. Cada página está dividida en apartados plegables (Cabecera, Galería, Preguntas…). Cada campo explica para qué sirve.
+   - **Páginas**: Inicio y Contacto.
+   - **Servicios**: una entrada por servicio.
+   - **Toda la web**: cabecera y menú, pie de página, llamada final, títulos comunes de los servicios y datos de empresa.
+3. Cada página muestra sus bloques numerados, en el mismo orden y con el mismo nombre que en la web. Elige uno y verás solo sus campos. Hay otras dos formas de llegar:
+   - pulsar el bloque en la **vista previa**;
+   - escribir en el buscador **«¿Qué quieres cambiar?»** (por ejemplo, «Talavera» lleva a Cobertura).
 4. **Los cambios se guardan solos como borrador.** Arriba verás «Cambios sin publicar».
 5. Pulsa **Vista previa** para ver cómo queda, en ordenador o en móvil. En pantallas grandes ya está abierta a la derecha.
 6. Cuando esté a tu gusto, pulsa **Publicar**. Hasta entonces la web pública no cambia.
@@ -24,7 +26,12 @@ El panel permite cambiar la web sin programar: textos, fotos, colocación de ele
 | Dónde | Qué |
 |---|---|
 | Textos | Todos los títulos, párrafos, listas, pasos y preguntas frecuentes. |
-| Portada | Palabras del titular que salen en verde, fotos del anillo giratorio, ventajas, galería en movimiento y mosaico de la animación inicial. |
+| Portada | Palabras del titular que salen en verde, fotos del anillo giratorio, ventajas, «Especialistas en derribos» (texto, lista, foto y vídeo), cómo trabajamos, galería en movimiento, cobertura y mosaico de la animación inicial. Casi todos los bloques se pueden ocultar. |
+| Pie de página | Descripción, lema, redes sociales, títulos de las columnas, enlaces y contacto. |
+| Cabecera y menú | Barra superior, botón de presupuesto, y orden y visibilidad de los servicios. |
+| Contacto | Textos de la página, tarjetas y asistente de consulta. |
+| Vídeos | Elegir, ordenar, quitar y subir los de cada servicio y el de la portada. |
+| Buscadores | Título y descripción que muestra Google en cada página. |
 | Fotos | Cambiar cualquier foto, añadir o quitar fotos de las galerías, ordenarlas arrastrando y subir fotos nuevas. |
 | Cabecera de cada servicio | Posición del texto (izquierda, centro, derecha), parte de la foto que siempre debe verse y cuánto se oscurece la foto. |
 | «Qué hacemos» | Lado en el que va la foto. |
@@ -52,6 +59,14 @@ Se suben desde **Fotos** o desde cualquier campo de foto, con el botón «Subir 
 - El navegador las convierte a WebP en tres tamaños (1600, 1024 y 640 px), para que la web siga cargando rápido en el móvil.
 - Al subirla se pide una descripción corta. La leen los buscadores y las personas que usan lector de pantalla.
 
+### Vídeos nuevos
+
+Se suben desde cualquier campo de vídeo, con el botón «Subir vídeo». Tienen que ser **MP4 de hasta 40 MB**; lo ideal son 10-20 segundos. El panel no los comprime ni los recorta: un vídeo pesado hace más lenta la web.
+
+### Ocultar un servicio
+
+Un servicio oculto desaparece del menú, la portada, el pie y Contacto. Su página sigue abriéndose para quien tenga la dirección exacta.
+
 ### Cuentas
 
 En **Cuentas**:
@@ -76,7 +91,8 @@ La base de datos guarda **solo las cuentas del panel**: nombre, correo, huella d
 - **Intentos de acceso:** tras 5 fallos la cuenta se bloquea 15 minutos. Además hay un límite de 20 intentos por IP cada 15 minutos.
 - **Peticiones falsificadas (CSRF):** cada cambio exige un token CSRF de la sesión y que la petición venga de la misma web.
 - **Textos:** se limpian al guardar. Solo se admiten enlaces (`http`, `https`, `mailto`, `tel` o páginas de la web), negrita, cursiva y saltos de línea. En las descripciones de fotos no se admite ninguna etiqueta.
-- **Fotos subidas:** se comprueba que de verdad son WebP. El nombre del archivo lo pone el servidor.
+- **Fotos y vídeos subidos:** se comprueba que de verdad son WebP o MP4. El nombre del archivo lo pone el servidor.
+- **Enlaces del pie:** solo páginas de la web o direcciones `https`, y las redes, con la dirección completa.
 - **Archivos:** el servidor no sirve nada fuera de `web/` y `admin/`, ni archivos ocultos. La vista previa solo se ve con sesión iniciada.
 - **Cabeceras del panel:** `Content-Security-Policy` estricta, `X-Frame-Options`, `noindex`.
 
@@ -136,11 +152,12 @@ npm run admin:borrar -- correo@albor2026.com
 
 El panel necesita un servidor con Node. **No funciona en Vercel, Netlify ni GitHub Pages**: ahí solo se puede publicar la web estática, sin panel. Consulta el apartado «Opción 5» de [DESPLIEGUE.md](../DESPLIEGUE.md).
 
-**Cambios hechos en el servidor:** los cambios publicados desde el panel se quedan en el servidor y no vuelven solos a GitHub. Para traerlos al repositorio, copia `data/site.json` del servidor a `content/site.json`, y las fotos de `web/assets/img/subidas/`.
+**Cambios hechos en el servidor:** los cambios publicados desde el panel se quedan en el servidor y no vuelven solos a GitHub. Para traerlos al repositorio, copia `data/site.json` del servidor a `content/site.json`, las fotos de `web/assets/img/subidas/` y los vídeos de `web/assets/video/subidos/`.
 
 ### Pendiente
 
 - Catálogo de animaciones «prefabricadas» en las que solo haya que elegir las fotos (siguiente fase).
-- Editar los vídeos de cada servicio y los textos legales.
-- Añadir o quitar servicios desde el panel.
+- Editar los textos legales, cuando estén los definitivos.
+- Cambiar los colores de la web.
+- Añadir servicios nuevos o borrarlos (ahora se pueden ordenar y ocultar).
 - Ajuste fino del límite por IP detrás de un proxy (ahora cuenta la IP del proxy).

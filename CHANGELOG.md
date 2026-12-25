@@ -6,17 +6,29 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [
 
 ### Añadido
 - Panel de administración en `/admin/` para editar la web sin programar:
-  - textos, fotos, galerías, iconos y datos de empresa;
+  - textos, fotos, vídeos, galerías, iconos y datos de empresa;
+  - bloques numerados en el mismo orden que en la web, buscador y acceso a cada bloque pulsándolo en la vista previa;
+  - pie de página, cabecera, menú, Contacto y textos para buscadores;
+  - orden y visibilidad de los servicios y de los bloques de la portada;
   - posición del texto, encuadre y oscurecido de la foto en la cabecera de cada servicio, y lado de la foto en «Qué hacemos»;
   - catálogo de animaciones de entrada: cualquier servicio puede usar cualquiera de las seis, con sus textos y fotos;
   - borrador con guardado automático, vista previa en ordenador y móvil, publicación e historial de versiones;
-  - subida de fotos, convertidas en el navegador a WebP en tres tamaños.
+  - subida de fotos, convertidas en el navegador a WebP en tres tamaños, y de vídeos MP4.
+- Iconos de redes sociales en el pie; se muestran al añadir los perfiles.
 - Acceso con cuentas de administración. La base de datos (SQLite) solo guarda esas cuentas, con contraseñas en scrypt y sesiones seguras; no hay datos de clientes.
 - Servidor Node sin dependencias (`npm start`), gestión de cuentas por terminal y `Dockerfile.panel`.
 - Guía del panel en `docs/03_Panel_Admin.md`.
 
 ### Cambiado
-- El contenido de la web pasa de `tools/build.mjs` a `content/site.json`. Las páginas generadas no cambian.
+- El contenido de la web pasa de `tools/build.mjs` a `content/site.json`.
+- «Limpiezas» pasa a ser «Otras soluciones» (`otras-soluciones.html`) y se dedica a exteriores; la limpieza de interiores está en Vaciados.
+- Transportes habla de camiones con bañera, y las fotos y los vídeos ya no llevan la marca del camión en el nombre.
+- La dirección deja de presentarse como sede: Contacto y el pie muestran la zona de trabajo. Se mantiene en los textos legales.
+
+### Corregido
+- Matrículas visibles en las fotos.
+- Animación inicial: la carretera se corta alrededor del logo para que no se confundan.
+- Color de los iconos de las tarjetas de Contacto.
 
 ## [0.6.2] - 2026-12-21
 
